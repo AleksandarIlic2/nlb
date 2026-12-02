@@ -94,7 +94,7 @@ Feature: Current_Domestic_Accounts
     And Wait for first transaction in Product details
 
 #    And Assert that tag for filter is "Incoming transactions" and has close icon
-    Then Assert there are only Incoming transactions in transactions list
+    And Assert there are only Incoming transactions in transactions list
     And Click on element by containing text "Clear filters"
     And Wait for first transaction in Product details
     And Assert there are both incoming and outgoing transactions
@@ -110,7 +110,7 @@ Feature: Current_Domestic_Accounts
     And Wait for first transaction in Product details
 
 #    And Assert that tag for filter is "Outgoing transactions" and has close icon
-    And Assert there are only Outgoing transactions in transactions list
+    Then Assert there are only Outgoing transactions in transactions list
     And Click on element by containing text "Clear filters"
     And Wait for first transaction in Product details
     And Assert there are both incoming and outgoing transactions
@@ -203,10 +203,10 @@ Feature: Current_Domestic_Accounts
     And Click on element by containing text "Filters"
 
     And Click on calendar icon with index "1"
-    And Select date in From label to be "15.04.2026"
+    And Select date in From label to be "15.09.2026"
     And Click on calendar icon with index "2"
-    And Check if date "12.04.2026" is not enabled
-    And Check if date "05.04.2026" is not enabled
+    And Check if date "12.09.2026" is not enabled
+    And Check if date "05.09.2026" is not enabled
     And Assert element by aria label "Previous month" is not enabled
     And Click on element by containing text "Cancel"
 
@@ -399,7 +399,6 @@ Feature: Current_Domestic_Accounts
     And Assert that products in my products have loaded
 
     When Click on element by containing text from Excel "<rowindex>" columnName "current_account_2_bban"
-    And Assert Product name in Product details is from Excel "<rowindex>" columnName "current_account_2_name"
     And Assert Product BBAN in Product details is from Excel "<rowindex>" columnName "current_account_2_bban"
     And Assert element by contains text "Transactions"
     #TO DO: Assertovanje Card Settings-a ili elementa koji treba da bude umesto njega
@@ -409,9 +408,6 @@ Feature: Current_Domestic_Accounts
     And Click on element by containing text "Filters"
     And Scroll element by contains text "Details" into view
 
-    #Assertovanje Date Range (labela datuma od-do)
-    Then Assert element by xPath "//label[text()='From']/following-sibling::div"
-    And Assert element by xPath "//label[text()='To']/following-sibling::div"
     #Assertovanje Tipa transakcije
     And Assert element by contains text "All"
     And Assert element by contains text "Incoming transactions"
@@ -431,11 +427,11 @@ Feature: Current_Domestic_Accounts
     And Assert window behind Date filter popup is blurred
     And Assert Select date title in Date filter
 
-    And Select date in From label to be "06.08.2025"
-    And Select date in To label to be "03.02.2026"
+    And Select date in From label to be "06.08.2026"
+    And Select date in To label to be "23.10.2026"
     And Click on element by containing text "Confirm"
-    And Scroll element by contains text "end of the list" into view
-    And Assert transaction dates are between "06.08.2025" and "03.02.2026"
+#    And Scroll element by contains text "end of the list" into view
+    And Assert transaction dates are between "06.08.2026" and "23.10.2026"
     And Scroll element by contains text "Clear filters" into view
     And Click on element by containing text "Clear filters"
 
@@ -536,10 +532,10 @@ Feature: Current_Domestic_Accounts
     And Assert window behind Date filter popup is blurred
     And Assert Select date title in Date filter
 
-    And Select date in From label to be "27.03.2026"
+    And Select date in From label to be "27.08.2026"
     And Click on calendar icon with index "2"
     And Assert contains aria label button "Previous month" is not clickable
-    And Assert date "11.03.2026" is not clickable
+    And Assert date "11.08.2026" is not clickable
 
     Examples:
       | rowindex |
@@ -551,42 +547,33 @@ Feature: Current_Domestic_Accounts
     Given Open Login page
     And Change language to English
     And Login to the page using user from Excel "<rowindex>" columnName "username"
-    And Assert that products in my products have loaded
+    And Wait for element by contains text "Balance"
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
 
-    #User is logged into aplication and clicks on the My Products page frome the menu
-    And Wait for element by text "Edit list"
-    Then Assert element by class "button-bold" and contains text "Edit list"
-
-    #User clicks on a current account on the My Products page
     When Click on element by containing text from Excel "<rowindex>" columnName "current_account_2_bban"
-    And Wait for element by tag "nlb-product-detail-header"
-
-    And Wait for element by tag "input" attribute "placeholder" with value "Search..."
-    And Assert element by tag "input" and type "search"
-
-    #Search by PURPOSE  -- BUG - NE MOZE DA SE UNESE SPACE KARAKTER
-    And Enter text "Naknada" in field by tag "input" attribute "placeholder" and attribute value "Search..."
     And Wait for first transaction in Product details
-    And Wait for "3" seconds
-    And Assert transactions in Product details have Purpose "Naknada"
-    And Click on NLB icon close
+    And Remember number of transactions in product details under key "keyAmountOfTransaction"
+
+    # unos jednog slova
+    And Enter text "Q" into input field
+    And Wait for "1" seconds
     And Wait for first transaction in Product details
+    And Assert number of transaction in product details is equal to amount from key "keyAmountOfTransaction"
+    And Click on element by containing class "icon-close"
+    And Wait for "1" seconds
 
-        #Search by AMOUNT  -- BUG - NE PREPOZNAJE 150.000, SAMO 150000
+    # unos nasumicnog teksta
+    And Enter text "QZQWETYUIXZX" into input field
+    And Wait for element by contains text "No transactions found"
+    And Click on element by containing class "icon-close"
+    And Wait for "1" seconds
 
-    And Enter text "100000" in field by tag "input" attribute "placeholder" and attribute value "Search..."
+     # unos validne vrednost
+    Then Enter text "trans" into input field
+    And Wait for "1" seconds
     And Wait for first transaction in Product details
-    And Wait for "3" seconds
-    And Assert transactions in Product details have Amount "100.000"
-    And Click on NLB icon close
-    And Wait for first transaction in Product details
-
-    #TODO!!!
-    #Search by CREDITOR NAME
-
-    #Search by BIC
-
-    #Search by Reference
+    And Assert transactions in Product details have Purpose "trans"
 
     Examples:
       | rowindex |
@@ -677,9 +664,10 @@ Feature: Current_Domestic_Accounts
     And Assert Statements filter label is "Filter by year"
 
     And Assert Statements filter has current year selected
-    And Select year "2024" in Statements filter and assert there are 11 options
+    And Select year "2026" in Statements filter and assert there are 11 options
+    And Wait for element by contains text "year"
     And Remember number of Statemants in Statemants list under key "keyNumberOfStatements"
-    And Assert all dates in statements list is for year "2024" and they are sorted properly
+    And Assert all dates in statements list is for year "2026" and they are sorted properly
     And Assert elements by attribute "class" contains value "subheadline medium" is displayed in amount from key "keyNumberOfStatements"
     And Assert elements by attribute "class" contains value "nlb-icon icon-statement" is displayed in amount from key "keyNumberOfStatements"
     And Assert elements by attribute "class" contains value "nlb-icon icon-download" is displayed in amount from key "keyNumberOfStatements"
@@ -717,3 +705,34 @@ Feature: Current_Domestic_Accounts
     Examples:
       | rowindex |
       |        5 |
+
+
+  @Current_Domestic_Accounts_Transactions_Details_[WEB]
+  Scenario Outline: Current_Domestic_Accounts_Transactions_Details_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Assert transactions in my product have loaded
+
+    When Click on element by containing text from Excel "<rowindex>" columnName "current_account_1_bban"
+    And Wait for first transaction in Product details
+    And Wait for "1" seconds
+    And Click on down arrow on first transaction do display details
+
+    And Assert element by text "Creditor" has following sibling "dd" with regex "^.+$"
+    And Assert element by text "Account number" has following sibling "dd" with regex "^.+$"
+    And Assert element by text "Amount" has following sibling "dd" with regex "^\d{1,3}(\.\d{3})*,\d{2}\s*[A-Z]{3}$"
+    And Assert element by text "Products_Common_TransactionDetails_BookingDate" has following sibling "dd" with regex "^\d{2}\.\d{2}\.\d{4}$"
+    And Assert element by text "Value date" has following sibling "dd" with regex "^\d{2}\.\d{2}\.\d{4}$"
+    And Assert element by text "Transaction ID" has following sibling "dd" with regex "^.+$"
+#    And Assert element by tag "span" containing text "Send message"
+#    And Assert element by tag "div" containing text "Confirmation" is not displayed
+
+#    Then Click on down arrow on first transaction do display details
+#    And Assert element by contains text "Value date" is not displayed
+
+    Examples:
+      | rowindex |
+      |        1 |

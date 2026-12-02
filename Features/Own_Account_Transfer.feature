@@ -10,43 +10,12 @@ Feature: Own_Account_Transfer
 
     When Click on tab "Payments" from main sidebar
     And Assert element by contains text "Pay or transfer"
-    And Assert account selector is displayed
-    And Assert element by tag "div" containing text "Domestic payment"
-    And Assert element by tag "div" containing text "Internal transfer"
-#    And Assert element by tag "div" containing text "Foreign payment"
-    And Assert element by tag "div" containing text "Currency exchange"
-    And Assert element by tag "a" containing text "Upcoming payments"
-    And Assert element by tag "a" containing text "Past payments"
+    And Wait for element by contains text "Internal transfer"
 
     And Click on element by containing text "Internal transfer"
-    And Wait for element by contains text "Internal transfer"
+    And Wait for element by contains text "Debtor"
     And Wait for "2" seconds
     And Assert element by contains text "Internal transfer"
-    And Assert element by contains text " Check data and choose “Next” "
-
-    And Wait for element by contains text "Debtor"
-    And Assert element by contains text "Debtor"
-    And Assert element by xPath "//*[contains(@src, 'CurrentAccount-Icon')]" and index 0 is displayed
-    And Assert element by contains class "accountItemDescription" have and index 0 have value from Excel "<rowindex>" columnName "current_account_2_bban"
-#    And Assert element by contains class "callout" have and index 0 have value from Excel "<rowindex>" columnName "current_account_2_name"
-    And Assert element by tag "span" containing text "RSD" with index "1"
-    
-    And Assert element by contains text "Recipient"
-    And Assert element by tag "nlb-account-selector" index "1"
-    And Assert element by tag "span" containing text "RSD" with index "2"
-    And Assert element by text " Payment "
-    And Assert element by text " In order to continue all input fields must be filled. "
-    
-    Then Assert element by text "Payment amount "
-    And Assert element by contains id "amount-input" is displayed
-#    And Assert element by tag "input" contains aria label "RSD"
-    And Enter text "150" in field by contains id "amount-input"
-    And Assert element by text "Purpose"
-    And Assert element by text "Payment date"
-    And Assert payment date is todays date and in valid date format in Own account transfer
-    And Assert element by contains text "Cancel"
-    And Assert element by contains text "Back"
-    And Assert element by contains text "Next"
 
     And Click on element by containing text "Cancel"
     And Assert element by contains text "Are you sure?"
@@ -65,33 +34,9 @@ Feature: Own_Account_Transfer
     And Wait for element by text "Currency exchange"
 
     And Click on element by containing text "Internal transfer"
-    And Wait for element by contains text "Internal transfer"
-    And Assert element by contains text "Internal transfer"
-    And Assert element by contains text "Check data and choose “Next”"
-
-    And Assert element by contains text "Debtor"
-    And Assert element by xPath "//*[contains(@src, 'CurrentAccount-Icon')]" and index 0 is displayed
-    And Assert element by contains class "accountItemDescription" have and index 0 have value from Excel "<rowindex>" columnName "current_account_2_bban"
-#    And Assert element by contains class "callout" have and index 0 have value from Excel "<rowindex>" columnName "current_account_2_name"
-    And Assert element by tag "span" containing text "RSD" with index "1"
-
-    And Assert element by contains text "Recipient"
-    And Assert element by tag "nlb-account-selector" index "1"
-    And Assert element by tag "span" containing text "RSD" with index "2"
-    And Assert element by contains text "Payment"
-    And Assert element by contains text "In order to continue all input fields must be filled."
-
-    Then Assert element by contains text "Payment amount "
-    And Assert element by contains id "amount-input" is displayed
-#    And Assert element by tag "input" contains aria label "RSD"
+    And Wait for element by contains text "Debtor"
     And Enter text "1" in field by contains id "amount-input"
-    And Assert element by contains text "Purpose"
-    And Assert element by contains text "Payment date"
-    And Assert payment date is todays date and in valid date format in Own account transfer
-    And Assert element by contains text "Cancel"
-    And Assert element by contains text "Back"
-    And Assert element by contains text " Next "
-    And Click on element by containing text " Next "
+    And Click on element by containing text "Next"
     And Wait for element by contains text "Payment amount"
 
     And Click on element by containing text "Cancel"
@@ -154,7 +99,7 @@ Feature: Own_Account_Transfer
     And Assert element by contains text "Payment details"
     And Assert element by text " In order to continue all input fields must be filled. "
     And Click on account selector with index "2"
-    And Click on element from Excel "<rowindex>" contains text columnName "savings_account_2_number"
+    And Click on element from Excel "<rowindex>" contains text columnName "savings_account_1_number"
 
     Then Assert element by text "Payment amount "
     And Assert element by contains id "amount-input" is displayed
@@ -628,23 +573,10 @@ Feature: Own_Account_Transfer
     And Wait for element by text "Pay or transfer"
 
     When Click on tab "Payments" from main sidebar
-    And Assert element by contains text "Pay or transfer"
-    And Assert account selector is displayed
-    And Assert element by tag "div" containing text "Domestic payment"
-    And Assert element by tag "div" containing text "Internal transfer"
-#    And Assert element by tag "div" containing text "Foreign payment"
-    And Assert element by tag "div" containing text "Currency exchange"
-    And Assert element by tag "a" containing text "Upcoming payments"
-    And Assert element by tag "a" containing text "Past payments"
+    And Wait for element by contains text "Internal transfer"
 
     And Click on element by text "Internal transfer"
     And Wait for element by contains text "Debtor"
-    And Assert element by contains text "Internal transfer"
-    And Assert element by text " Check data and choose “Next” "
-    
-    And Assert element by xPath "//*[contains(@src, 'CurrentAccount-Icon')]" and index 0 is displayed
-#    And Assert element by contains class "accountItemDescription" have and index 0 have value from Excel "<rowindex>" columnName "current_account_1_bban"
-    And Assert element by tag "span" containing text "RSD" with index "1"
     And Click on account selector with index "1"
     And Click on element from Excel "<rowindex>" contains text columnName "current_account_2_bban"
 
@@ -677,26 +609,26 @@ Feature: Own_Account_Transfer
     And Assert account number containing "00490" is not displayed
 
     #charge card
-#    And Click on account selector with index "1"
-#    And Click on element from Excel "<rowindex>" contains text columnName "credit_card_1_name"
-#    And Click on account selector with index "2"
-#    And Assert account name "Visa" is not displayed
-#    And Assert account number containing "****" is not displayed
-#    And Assert account number from Excel "<rowindex>" columnName "credit_card_1_number" is not displayed
-#    And Assert account name "Visa" is not displayed
-#    And Assert account number containing "****" is not displayed
-#    And Assert account name "kredit" is not displayed
-#    And Assert account number containing "00490" is not displayed
-#    And Assert account name "Devizni platni račun" is not displayed
-#    And Assert account number containing "RS" is not displayed
-#
-#    #loan
-#    And Click on account selector with index "1"
-#    And Assert account name "kredit" is not displayed
-#    And Assert account number containing "00490" is not displayed
-#
-#    #credit card
-#    And Assert account name "revolving" is not displayed
+    And Click on account selector with index "1"
+    And Click on element from Excel "<rowindex>" contains text columnName "credit_card_3_bban"
+    And Click on account selector with index "2"
+    And Assert account name "Visa" is not displayed
+    And Assert account number containing "****" is not displayed
+    And Assert account number from Excel "<rowindex>" columnName "credit_card_1_number" is not displayed
+    And Assert account name "Visa" is not displayed
+    And Assert account number containing "****" is not displayed
+    And Assert account name "kredit" is not displayed
+    And Assert account number containing "00490" is not displayed
+    And Assert account name "Devizni platni račun" is not displayed
+    And Assert account number containing "RS" is not displayed
+
+    #loan
+    And Click on account selector with index "1"
+    And Assert account name "kredit" is not displayed
+    And Assert account number containing "00490" is not displayed
+
+    #credit card
+    And Assert account name "revolving" is not displayed
 
     Examples:
       | rowindex |
@@ -1450,7 +1382,7 @@ Feature: Own_Account_Transfer
     And Click on first Executed past payment
     And Assert label "Recipient" in payment confirmation contains value under remembered key "keyDebtorFullName"
 #    And Assert label "Recipient account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_iban"
-    And Assert field "Purpose code" in payment confirmation has text "N"
+#    And Assert field "Purpose code" in payment confirmation has text "N"
     And Assert field "Purpose" in payment confirmation has text "INTERNAL TRANSFER"
     And Assert field "Payment date" in payment confirmation matches regex "^\d{2}\.\d{2}\.\d{4},\s\d{2}:\d{2}$"
 

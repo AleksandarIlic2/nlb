@@ -129,12 +129,12 @@ Feature: Credit_Cards
     And Assert window behind Date filter popup is blurred
     And Assert Select date title in Date filter
 
-    And Select date in From label to be "06.08.2026"
+    And Select date in From label to be "06.07.2026"
     And Select date in To label to be "20.09.2026"
     And Click on element by containing text "Confirm"
     And Wait for first transaction in Product details
     And Scroll element by contains text "end of the list" into view
-    And Assert transaction dates are between "06.08.2026" and "20.09.2026"
+    And Assert transaction dates are between "06.07.2026" and "20.09.2026"
     And Scroll element by contains text "Clear filters" into view
     And Click on element by containing text "Clear filters"
 
@@ -590,6 +590,37 @@ Feature: Credit_Cards
     And Wait for "1" seconds
     And Wait for first transaction in Product details or No transactions found message
     And Assert transactions dates are from previous month if exist
+
+    Examples:
+      | rowindex |
+      |        1 |
+
+
+  @Installments_Cards_List_No_Installments_[WEB]
+  Scenario Outline: Installments_Cards_List_No_Installments_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by contains text "Balance"
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+
+    When Click on element by containing text from Excel "<rowindex>" columnName "installment_card_number"
+    And Wait for element by tag "nlb-product-detail-header"
+    And Assert Product name in Product details is from Excel "<rowindex>" columnName "installment_card_name"
+    And Assert tabs in Product details are displayed correctly for Installments Cards
+    And Assert Transactions tab is selected by default
+    And Click on element by containing text "Installments"
+    And Wait for element by tag "nlb-selected-product-installments-filters"
+
+    Then Assert element by contains text "There are no installments to show"
+    And Click on element by containing text "Filter by"
+    And Assert Calendar filter is shown
+    And Assert element by contains text "Status"
+    And Assert element by contains text "Pending"
+    And Assert element by contains text "Booked"
+    And Assert element by contains text "Canceled"
 
     Examples:
       | rowindex |

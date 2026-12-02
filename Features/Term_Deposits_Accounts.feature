@@ -84,10 +84,10 @@ Feature: Term_Deposits_Accounts
 #    When Wait for element by text "Edit list"
     When Wait for element by class "button-bold"
     And Assert element by class "button-bold"
-    And Click on element by containing text from Excel "<rowindex>" columnName "term_deposits_2_account_number"
+    And Click on element by containing text from Excel "<rowindex>" columnName "term_deposits_1_account_number"
     And Wait for product details to load
-    And Assert element by contains text from excel "<rowindex>" columnName "term_deposits_2_account_number" is displayed
-    And Assert element by contains text from excel "<rowindex>" columnName "term_deposit_2_name" is displayed
+    And Assert element by contains text from excel "<rowindex>" columnName "term_deposits_1_account_number" is displayed
+    And Assert element by contains text from excel "<rowindex>" columnName "term_deposit_1_name" is displayed
     And Assert element by xPath "(//div//nlb-amount)[1]" has text in format "^\d{1,3}(\.\d{3})*,\d{2}\s*[A-Z]{3}$"
 
     Then Assert element by xPath "(//h3[contains(@class, 'heading-3')])[1]"

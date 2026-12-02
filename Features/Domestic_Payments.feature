@@ -33,21 +33,14 @@ Feature: Domestic_Payments
     And Click on element by containing text "Confirm"
     And Wait for element by contains text "Payment amount"
     And Assert payment amount under key is "paymentAmountKey" is displayed
-#    And Assert element by contains text "0,10 RSD"
     And Assert element by contains text "Fee"
     And Assert element by xPath "//*[contains(text(),'Fee')]/following-sibling::span" has text in format "^(?:0|[1-9]\d{0,2}(?:\.\d{3})*),\d{2}\s[A-Z]{3}$"
 
     Then Assert element by contains text "Debtor"
-#    And Assert element by contains text from excel "<rowindex>" columnName "account_details_owner" is displayed
-#    //And Assert text under key "fullNameKey" is displayed
     And Assert element by contains text from excel "<rowindex>" columnName "current_account_1_bban" is displayed
     And Assert element by contains text "Recipient"
-#    And Assert "Name" element under key "nameKey" with index "2" is displayed
     And Assert text under key "nameKey" is displayed
-#    And Assert address from keys "streetKey" and "cityKey" is displayed
     And Assert contains text under key "streetKey" is displayed
-#    And Assert contains text under key "cityKey" is displayed
-#    And Assert "Account number" element under key "accountNumberKey" with index "2" is displayed
     And Assert element by text "Account number" and index "2" has first following sibling that contains text from key "accountNumberKey"
 
     And Assert element by contains text "Payment"
@@ -69,6 +62,85 @@ Feature: Domestic_Payments
     And Assert input field by contains text "Reference number" has value under remembered key "referenceNumberKey"
     And Assert checkbox "Save recipient" is checked "false"
     And Assert checkbox "Urgent payment" is checked "true"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Domestic_Payments_Cancel_Button_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Cancel_Button_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "fullNameKey"
+    And Click on element by text "Payments"
+    And Click on element by text "Domestic payment"
+    And Assert today date in Payment date in payment review
+    And Assert element by class "icon-calendar-today"
+
+    When Click on element by xpath "//nlb-account-selector"
+    And Click on element by containing text from Excel "<rowindex>" columnName "current_account_1_bban"
+    And Enter text "205-9001001539786-67" in "Account number" input field and remember under key "accountNumberKey"
+    And Enter text "NBA" in "Name" input field and remember under key "nameKey"
+    And Enter text "Zarkovo 32" in "street" input field and remember under key "streetKey"
+    And Enter text "Beograd" in "City" input field and remember under key "cityKey"
+    And Enter text "0,1" in "Payment amount" input field and remember under key "paymentAmountKey"
+    And Enter text "75" in "Reference number" input field and remember under key "referenceNumberKey"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Back"
+    And Assert element by contains text "Confirm"
+    And Click on element by containing text "Cancel"
+    And Wait for element by contains text "Are you sure?"
+    And Assert element by contains text "Cancelling now will terminate the payment process."
+    And Assert element by contains text "No"
+    And Assert element by contains text "Yes"
+    And Click on element by containing text "No"
+    And Wait for element by contains text "Payment date"
+    And Click on element by containing text "Cancel"
+    And Wait for element by contains text "Are you sure?"
+    And Assert element by contains text "Cancelling now will terminate the payment process."
+    And Assert element by contains text "No"
+    And Assert element by contains text "Yes"
+    And Click on element by containing text "Yes"
+    And Wait for first past payment
+    And Assert element by contains text "Internal transfer"
+
+    And Click on element by text "Domestic payment"
+    And Click on element by xpath "//nlb-account-selector"
+    And Click on element by containing text from Excel "<rowindex>" columnName "current_account_1_bban"
+    And Enter text "205-9001001539786-67" in "Account number" input field and remember under key "accountNumberKey"
+    And Enter text "NBA" in "Name" input field and remember under key "nameKey"
+    And Enter text "Zarkovo 32" in "street" input field and remember under key "streetKey"
+    And Enter text "Beograd" in "City" input field and remember under key "cityKey"
+    And Enter text "0,1" in "Payment amount" input field and remember under key "paymentAmountKey"
+    And Enter text "75" in "Reference number" input field and remember under key "referenceNumberKey"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Click on element by containing text "Confirm"
+    And Wait for element by contains text "Fee"
+    And Assert element by contains text "Back"
+    And Assert element by contains text "Confirm"
+    And Click on element by containing text "Cancel"
+    And Wait for element by contains text "Are you sure?"
+    And Assert element by contains text "Cancelling now will terminate the payment process."
+    And Assert element by contains text "No"
+    And Assert element by contains text "Yes"
+    And Click on element by containing text "No"
+    And Assert element by contains text "Payment details"
+
+    And Click on element by containing text "Cancel"
+    And Wait for element by contains text "Are you sure?"
+    And Assert element by contains text "Cancelling now will terminate the payment process."
+    And Assert element by contains text "No"
+    And Assert element by contains text "Yes"
+    And Click on element by containing text "Yes" and index "2"
+
+    Then Wait for first past payment
+    And Assert element by contains text "Internal transfer"
 
     Examples:
       | rowindex |
@@ -132,7 +204,7 @@ Feature: Domestic_Payments
     And Assert element by contains text "Back"
     And Click on element by containing text "Confirm"
 
-    Then Wait for element by contains text "Payment amount"
+    And Wait for element by contains text "Payment amount"
 #    And Assert element by contains text "5,00 RSD"
     And Assert payment amount under key is "paymentAmountKey" is displayed
     
@@ -172,7 +244,7 @@ Feature: Domestic_Payments
     And Compare if available amount balance from key "IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "5" is correct
     And Compare if current amount balance from key "IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "5" is correct
 
-    And Click on tab "Recipients" from main sidebar
+    Then Click on tab "Recipients" from main sidebar
     And Assert element by text "Recipients" index "1" is displayed
     And Assert element by contains text "You can save creditor information as contact from each payment. Contacts can be used for future payments to same creditor."
     And Assert element by contains class "flex tw-w-full tw-flex"
@@ -312,28 +384,31 @@ Feature: Domestic_Payments
     And Login to the page using user from Excel "<rowindex>" columnName "username"
     And Click on element by aria label "User profile"
     And Remember full name of user from dashboard under key "fullNameKey"
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
     And Click on element by text "Payments"
     And Click on element by text "Domestic payment"
     And Assert today date in Payment date in payment review
     And Assert element by class "icon-calendar-today"
 
     When Enter text "205-9001010537788-94" in "Account number" input field and remember under key "accountNumberKey"
-#    When Enter text "205-9001010537788-94" in "AccountNumber" input field and remember under key "accountNumberKey"
     And Enter text "Enil" in "Name" input field and remember under key "nameKey"
     And Enter text "Kaludjerica" in "street" input field and remember under key "streetKey"
     And Enter text "Beograd" in "City" input field and remember under key "cityKey"
     And Enter text "0,1" in "Payment amount" input field and remember under key "paymentAmountKey"
+    And Enter random purpose into label with text "Purpose" with following sibling "div" that has descendant "input" and remember it under key "keyPurpose"
     And Enter text "75" in "Reference number" input field and remember under key "referenceNumberKey"
     And Assert checkbox "Save recipient" is checked "false"
 
     And Assert element by contains text "Payment date"
     And Assert element by contains text "Urgent payment"
     And Assert checkbox "Urgent payment" is checked "true"
-#    And Assert element by contains text "Cancel"
     And Assert element by contains text "Back"
     And Assert element by contains text "Confirm"
 
-    Then Click on calendar icon with index "1"
+    And Click on calendar icon with index "1"
     And Click on date 30 days in the future in second payment screen
     And Assert checkbox "Urgent payment" is checked "false"
     And Click on element by containing text "Confirm"
@@ -341,36 +416,37 @@ Feature: Domestic_Payments
     And Assert payment amount under key is "paymentAmountKey" is displayed
 
     And Assert element by contains text "Debtor"
-#    And Assert element by contains text from excel "<rowindex>" columnName "account_details_owner" is displayed
-#    And Assert text under key "fullNameKey" is displayed
     And Assert element by contains text from excel "<rowindex>" columnName "current_account_1_bban" is displayed
     And Assert element by contains text "Recipient"
     And Assert text under key "nameKey" is displayed
-#    And Assert "Account number" element under key "accountNumberKey" with index "2" is displayed
 
     And Assert element by contains text "Payment"
     And Assert element by contains text "Purpose"
     And Assert element by contains text "Purpose code"
     And Assert element by contains text "Reference number"
     And Assert "Reference number" element under key "referenceNumberKey" with index "1" is displayed
-#    And Assert element by contains text "Payment date"
     And Assert date 30 days in future in payment review
-#    And Assert element by contains text "Cancel"
     And Assert element by contains text "Back"
     And Assert element by contains text "Confirm"
     And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "3.00" and currency "RSD" with message "Success"
     And Assert element by contains text "Success"
 
     And Click on element by containing text "Upcoming payments"
-    And Click on element with text from key "nameKey"
+    And Wait for first past payment
+    And Click on element with text from key "keyPurpose"
+    And Assert upcoming payment with purpose from key "keyPurpose" has date 30 days in future
     And Wait for "2" seconds
-    And Assert text under key "nameKey" is displayed
-#    And Assert element by contains text from excel "<rowindex>" columnName "account_details_owner" is displayed
-#    And Assert text under key "fullNameKey" is displayed
+    And Assert text under key "keyPurpose" is displayed
     And Assert element by contains text from excel "<rowindex>" columnName "current_account_1_bban" is displayed
     And Assert text under key "accountNumberKey" is displayed
     And Assert label "Recipient address" in payment confirmation contains value under remembered key "streetKey"
     And Assert label "Recipient address" in payment confirmation contains value under remembered key "cityKey"
+
+    Then Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
+    And Compare if current amount balance from key "key_IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
 
     Examples:
       | rowindex |
@@ -690,7 +766,7 @@ Feature: Domestic_Payments
 #    And Assert first past or upcoming payment has name from key "keyRecipientName"
 #    And Assert first past or upcoming payment has today date
 
-    And Click on element with text from key "keyRecipientName"
+    And Click on element with text from key "keyPurpose"
     And Assert label "Recipient" in payment confirmation has value under remembered key "keyRecipientName"
 #    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyCity"
 #    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyStreet"
@@ -1592,6 +1668,7 @@ Feature: Domestic_Payments
     And Assert element by text "Products_Common_TransactionDetails_BookingDate" has following sibling "dd" with regex "\d{2}\.\d{2}\.\d{4}"
     And Assert element by text "Value date" has following sibling "dd" with regex "\d{2}\.\d{2}\.\d{4}"
     And Assert element by text "Transaction ID" has following sibling "dd" with regex "^.{14}$"
+    And Assert element by text "Products_Common_TransactionDetails_PurposeCode" has following sibling "dd" that contains text "253"
     And Assert element by text "Reference number" has following sibling "dd" that contains text from key "keyReferenceNumber"
     And Assert element by text "Model" has following sibling "dd" that contains text from key "keyPaymentModel"
 
@@ -2090,6 +2167,480 @@ Feature: Domestic_Payments
     And Assert field "Purpose code" in payment confirmation has text "289"
     And Assert field "Order number" in payment confirmation match regex "^[a-zA-Z0-9]{14}$"
     And Assert label "Reference" in payment confirmation contains value under remembered key "keyReferenceNumber"
+
+    And Assert field "Name" in payment confirmation has text from key "keyDebtorFullName"
+    And Assert label "Account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_bban"
+    #And Assert label "Address" in payment confirmation contains value from excel "<rowindex>" columnName "user_street_for_payment_review"
+    #And Assert label "Address" in payment confirmation contains value from excel "<rowindex>" columnName "user_city_for_payment_review"
+#    And Assert field "Payment status" in payment confirmation has text "Pending"
+    And Wait for "45" seconds
+    And Refresh page
+    And Wait for "5" seconds
+    And Wait for first past payment
+    And Assert first past or upcoming payment has purpose from key "keyPurpose"
+
+    Then Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" is reduced for amount from key "keyPaymentAmount" and fee from Excel "<rowindex>" columnName "fee_RSD_Clean"
+    #And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
+    And Compare if current amount balance from key "key_IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Domestic_Payments_Urgentna_Uplata_Na_Humanitarni_Racun_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Urgentna_Uplata_Na_Humanitarni_Racun_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+
+    And Assert element by contains text "Account number"
+    And Enter text "160-0000000000666-18" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Assert element by contains text "Name"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "nova 55" into "street" input field and remember it under key "keyStreet"
+    And Assert element by contains text "City"
+    And Enter text "bor" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Payment"
+    And Assert element by contains text "Payment amount"
+    And Enter text "1" into Payment amount input field and remember it under key "keyPaymentAmount"
+    And Assert element by tag "input" contains aria label "RSD"
+    And Assert element by contains text "Purpose code"
+    And Assert element by label contains text "Purpose code" with following sibling "div" that has descendant "input" has text "289"
+    And Assert element by contains text "Purpose"
+    And Enter random purpose into label with text "Purpose" with following sibling "div" that has descendant "input" and remember it under key "keyPurpose"
+    And Assert checkbox "Urgent payment" is checked "True"
+
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Click on element by containing text "Confirm"
+
+     #PAYMENT REVIEW
+    And Wait for element by contains text "Payment amount"
+    And Assert payment amount under key is "keyPaymentAmount" is displayed
+    And Assert element with text "Fee" with following sibling has text "0,00 RSD"
+    And Assert element by text "Name" and index "1" has first following sibling that contains text from key "keyDebtorFullName"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_street_for_payment_review"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_city_for_payment_review"
+    And Assert element by text "Account number" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "current_account_1_bban"
+
+    And Assert element by text "Name" and index "2" has first following sibling that contains text from key "keyRecipientName"
+    And Assert address is displayed from remembered keys "keyStreet" and "keyCity"
+    And Assert element by text "Account number" and index "2" has first following sibling that contains text from key "keyRecipientAccountNumber"
+
+    And Assert element with text "Purpose" with following sibling has text under key "keyPurpose"
+    And Assert element with text "Purpose code" with following sibling has text "289"
+    And Assert value date is todays date and in valid date format in Payment review
+
+    And Assert element by contains text "Urgent payment"
+    And Assert element by contains text "Yes"
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Assert element by contains text "Cancel"
+    And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "1.00" and currency "RSD" with message "Success"
+    And Assert element by contains text "Success"
+
+    And Wait for element by contains text "Domestic payment"
+    And Assert Past payments tab is selected in Payments
+    And Wait for "1" seconds
+    And Refresh page
+    And Wait for first past payment
+
+#    And Assert first past or upcoming payment has purpose under key "keyPurpose"
+#    And Assert first past payment has amount from key "keyPaymentAmount" in currency "RSD"
+#    And Assert first past or upcoming payment has name from key "keyRecipientName"
+#    And Assert first past or upcoming payment has today date
+
+    And Click on element with text from key "keyPurpose"
+    And Assert label "Recipient" in payment confirmation has value under remembered key "keyRecipientName"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyCity"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyStreet"
+    And Assert label "Recipient account number" in payment confirmation has value under remembered key "keyRecipientAccountNumber"
+    And Assert field "Urgent" in payment confirmation has text "Yes"
+    And Assert field "Purpose code" in payment confirmation has text "289"
+    And Assert field "Purpose" in payment confirmation has text from key "keyPurpose"
+    And Assert field "Payment date" in payment confirmation has valid date displayed
+    And Assert field "Execution date" in payment confirmation has valid date displayed
+    And Assert field "Name" in payment confirmation has text from key "keyDebtorFullName"
+    And Assert label "Account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_bban"
+    And Assert label "Name" in payment confirmation contains value from excel "<rowindex>" columnName "account_details_owner"
+#    And Assert label "Address" in payment confirmation contains value from excel "<rowindex>" columnName "user_street_for_payment_review"
+#    And Assert label "Address" in payment confirmation contains value from excel "<rowindex>" columnName "user_city_for_payment_review"
+    And Assert field "Payment status" in payment confirmation has text "Executed"
+    And Assert field "Fee" in payment confirmation contains text "0,00"
+    And Assert field "Fee" in payment confirmation contains text "RSD"
+#    And Assert field "Order number" in payment confirmation match regex "^[a-zA-Z0-9]{14}$"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "1" is correct
+    And Compare if current amount balance from key "key_IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "1" is correct
+
+    Then Click on element by containing text from Excel "<rowindex>" columnName "current_account_1_bban"
+    And Wait for first transaction in Product details
+    And Assert that first transaction has purpose from key "keyPurpose"
+    And Assert that first transaction has name from key "keyRecipientName"
+    And Assert that amount for first transaction in product screen is from key "keyPaymentAmount"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Domestic_Payments_Neurgentna_Uplata_Na_Humanitarni_Racun_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Neurgentna_Uplata_Na_Humanitarni_Racun_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains src "CurrentAccount-Icon" is displayed
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+
+    And Assert element by contains text from excel "<rowindex>" columnName "current_account_1_bban" is displayed
+    And Enter text "160-0000000000666-18" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "niska 55" into "street" input field and remember it under key "keyStreet"
+    And Enter text "Irig" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Payment"
+    And Assert element by contains text "Payment amount"
+    And Enter text "6" into Payment amount input field and remember it under key "keyPaymentAmount"
+    And Assert element by tag "input" contains aria label "RSD"
+    And Enter random purpose into label with text "Purpose" with following sibling "div" that has descendant "input" and remember it under key "keyPurpose"
+    And Assert element by contains text "Model"
+    And Assert element by contains text "Reference number"
+    And Assert payment date is todays date and in valid date format in Domestic payment
+
+    And Click on normalized text "Urgent payment"
+    And Assert checkbox "Urgent payment" is checked "False"
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Click on element by containing text "Confirm"
+
+    And Wait for element by contains text "Payment amount"
+    And Assert payment amount under key is "keyPaymentAmount" is displayed
+    And Assert that text "Fee" has first following sibling that contains text "0,00 RSD"
+    And Assert element by contains text "Debtor"
+    And Assert element by contains text "Recipient"
+    And Assert element by contains text "Payment details"
+
+    And Assert element by text "Name" and index "1" has first following sibling that contains text from key "keyDebtorFullName"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_street_for_payment_review"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_city_for_payment_review"
+    And Assert element by text "Account number" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "current_account_1_bban"
+
+    And Assert element by text "Name" and index "2" has first following sibling that contains text from key "keyRecipientName"
+    And Assert address is displayed from remembered keys "keyStreet" and "keyCity"
+    And Assert element by text "Account number" and index "2" has first following sibling that contains text from key "keyRecipientAccountNumber"
+
+    And Assert element with text "Purpose" with following sibling has text under key "keyPurpose"
+    And Assert element with text "Purpose code" with following sibling has text "289"
+    And Assert value date is todays date and in valid date format in Payment review
+
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Assert element by contains text "Cancel"
+    And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "6.00" and currency "RSD" with message "Success"
+    And Assert element by contains text "Success"
+
+    And Wait for element by contains text "Domestic payment"
+    And Click on normalized text "Upcoming payments"
+    And Refresh page
+    And Wait for "1" seconds
+    And Wait for first past payment
+
+#    And Assert first past or upcoming payment has purpose under key "keyPurpose"
+#    And Assert first upcoming payment has amount from key "keyPaymentAmount" in currency "RSD"
+#    And Assert first past or upcoming payment has name from key "keyRecipientName"
+#    And Assert first past or upcoming payment has today date
+
+    And Click on normalized text from key "keyRecipientName"
+    And Assert label "Recipient" in payment confirmation contains value under remembered key "keyRecipientName"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyCity"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyStreet"
+    And Assert label "Recipient account number" in payment confirmation has value under remembered key "keyRecipientAccountNumber"
+    And Assert field "Purpose code" in payment confirmation has text "289"
+    And Assert label "Purpose" in payment confirmation has value under remembered key "keyPurpose"
+    And Assert field "Name" in payment confirmation has text from key "keyDebtorFullName"
+    And Assert label "Account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_bban"
+#    And Assert label "Debtor address" in payment confirmation contains value from excel "<rowindex>" columnName "user_street_for_payment_review"
+#    And Assert label "Debtor address" in payment confirmation contains value from excel "<rowindex>" columnName "user_city_for_payment_review"
+#    And Assert field "Payment status" in payment confirmation has text "Pending"
+    And Assert field "Order number" in payment confirmation match regex "^[a-zA-Z0-9]{14}$"
+    And Wait for "60" seconds
+
+    Then Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "6" is correct
+    And Compare if current amount balance from key "key_IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Domestic_Payments_Urgentna_Uplata_Na_Racun_Internog_Pravnog_Lica_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Urgentna_Uplata_Na_Racun_Internog_Pravnog_Lica_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains src "CurrentAccount-Icon" is displayed
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+
+    And Assert element by contains text "Account number"
+    And Enter text "205-0000000000001-85" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "stara 552" into "street" input field and remember it under key "keyStreet"
+    And Enter text "bor" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Payment"
+    And Enter text "3" into Payment amount input field and remember it under key "keyPaymentAmount"
+    And Assert element by tag "input" contains aria label "RSD"
+    And Assert element by contains text "Purpose code"
+    And Assert element by label contains text "Purpose code" with following sibling "div" that has descendant "input" has text "289"
+    And Enter random purpose into label with text "Purpose" with following sibling "div" that has descendant "input" and remember it under key "keyPurpose"
+
+    And Assert element by contains text "Model"
+    And Assert element by contains text "Reference number"
+    And Assert payment date is todays date and in valid date format in Domestic payment
+    And Assert checkbox "Urgent payment" is checked "True"
+
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Click on element by containing text "Confirm"
+
+      #PAYMENT REVIEW
+    And Wait for element by contains text "Payment amount"
+    And Assert payment amount under key is "keyPaymentAmount" is displayed
+    And Assert that fee in payment review has value from Excel "<rowindex>" columnName "fee_RSD_Clean"
+
+    And Assert element by class "bold heading-5 ng-star-inserted" containing text "Recipient"
+    And Assert element by class "bold heading-5 ng-star-inserted" containing text "Payment details"
+
+    And Assert element by text "Name" and index "1" has first following sibling that contains text from key "keyDebtorFullName"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_street_for_payment_review"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_city_for_payment_review"
+    And Assert element by text "Account number" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "current_account_1_bban"
+
+    And Assert element by text "Name" and index "2" has first following sibling that contains text from key "keyRecipientName"
+    And Assert address is displayed from remembered keys "keyStreet" and "keyCity"
+    And Assert element by text "Account number" and index "2" has first following sibling that contains text from key "keyRecipientAccountNumber"
+
+    And Assert element with text "Purpose" with following sibling has text under key "keyPurpose"
+    And Assert element with text "Purpose code" with following sibling has text "289"
+    And Assert value date is todays date and in valid date format in Payment review
+
+    And Assert element by contains text "Urgent payment"
+    And Assert element by contains text "Yes"
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Assert element by contains text "Cancel"
+    And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "3.00" and currency "RSD" with message "Success"
+    And Assert element by contains text "Success"
+
+    And Wait for element by contains text "Domestic payment"
+    And Wait for "3" seconds
+    And Refresh page
+    And Wait for first past payment
+
+#    And Assert first past or upcoming payment has purpose under key "keyPurpose"
+#    And Assert first past payment has amount from key "keyPaymentAmount" in currency "RSD"
+#    And Assert first past or upcoming payment has name from key "keyRecipientName"
+#    And Assert first past or upcoming payment has today date
+    And Click on normalized text from key "keyRecipientName"
+    And Assert label "Recipient" in payment confirmation has value under remembered key "keyRecipientName"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyCity"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyStreet"
+    And Assert label "Recipient account number" in payment confirmation has value under remembered key "keyRecipientAccountNumber"
+    And Assert field "Urgent" in payment confirmation has text "Yes"
+    And Assert field "Purpose code" in payment confirmation has text "289"
+    And Assert field "Purpose" in payment confirmation has text from key "keyPurpose"
+    And Assert field "Payment date" in payment confirmation has valid date displayed
+    And Assert field "Execution date" in payment confirmation has valid date displayed
+#    And Assert field "Order number" in payment confirmation match regex "^[a-zA-Z0-9]{14}$"
+    And Assert field "Name" in payment confirmation has text from key "keyDebtorFullName"
+
+    And Assert label "Account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_bban"
+##    And Assert label "Address" in payment confirmation contains value from excel "<rowindex>" columnName "user_street_for_payment_review"
+##    And Assert label "Address" in payment confirmation contains value from excel "<rowindex>" columnName "user_city_for_payment_review"
+    And Assert that fee in payment details has value from Excel "<rowindex>" columnName "fee_RSD_Clean"
+    And Assert field "Payment status" in payment confirmation contains text "Executed"
+
+    Then Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" is reduced for amount from key "keyPaymentAmount" and fee from Excel "<rowindex>" columnName "fee_RSD_Clean"
+    And Compare if current amount balance from key "key_IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" is reduced for amount from key "keyPaymentAmount" and fee from Excel "<rowindex>" columnName "fee_RSD_Clean"
+
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_1_bban"
+    And Wait for first transaction in Product details
+    And Assert element by contains class "heading-5 medium tw-text-gray-100" contains value from key "keyPurpose" is displayed
+    And Assert text under key "keyPaymentAmount" is displayed
+    And Assert text under key "keyRecipientName" is displayed
+    And Click on element with text from key "keyPurpose"
+    And Assert element by text "Account number" has following sibling "dd" that contains text from key "keyRecipientAccountNumber"
+    And Assert amount in transaction details has value under key "keyPaymentAmount" in currency "RSD"
+    And Assert element by text "Products_Common_TransactionDetails_BookingDate" has following sibling "dd" with regex "\d{2}\.\d{2}\.\d{4}"
+    And Assert element by text "Value date" has following sibling "dd" with regex "\d{2}\.\d{2}\.\d{4}"
+    And Assert element by text "Transaction ID" has following sibling "dd" with regex "^.{14}$"
+
+    Examples:
+      | rowindex |
+      |        1 |
+
+
+  @Payments_Domestic_Payments_Neurgentna_Uplata_Na_Racun_Internog_Pravnog_Lica_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Neurgentna_Uplata_Na_Racun_Internog_Pravnog_Lica_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains src "CurrentAccount-Icon" is displayed
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+    And Assert element by contains text from excel "<rowindex>" columnName "current_account_1_bban" is displayed
+
+    And Assert element by contains text "Account number"
+    And Enter text "205-0000000000001-85" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Assert element by contains text "Name"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "rumska 2255" into "street" input field and remember it under key "keyStreet"
+    And Assert element by contains text "City"
+    And Enter text "vrdnik" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Payment"
+    And Assert element by contains text "Payment amount"
+    And Enter text "2" into Payment amount input field and remember it under key "keyPaymentAmount"
+    And Assert element by tag "input" contains aria label "RSD"
+    And Enter random purpose into label with text "Purpose" with following sibling "div" that has descendant "input" and remember it under key "keyPurpose"
+
+    And Assert element by contains text "Model"
+    And Assert element by label contains text "Purpose code" with following sibling "div" that has descendant "input" has text "289"
+#    And Enter text "30600268000161" into "Reference number" input field and remember it under key "keyReferenceNumber"
+    And Assert payment date is todays date and in valid date format in Domestic payment
+
+    And Click on normalized text "Urgent payment"
+    And Assert checkbox "Urgent payment" is checked "False"
+    And Assert element by contains text "Back"
+    And Click on element by containing text "Confirm"
+
+    And Wait for element by contains text "Payment amount"
+    And Assert payment amount under key is "keyPaymentAmount" is displayed
+    And Assert that fee in payment review has value from Excel "<rowindex>" columnName "fee_RSD_Clean"
+    And Assert element by contains text "Debtor"
+    And Assert element by contains text "Recipient"
+    And Assert element by contains text "Payment details"
+
+    And Assert element by text "Name" and index "1" has first following sibling that contains text from key "keyDebtorFullName"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_street_for_payment_review"
+    #And Assert element by text "Address" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "user_city_for_payment_review"
+    And Assert element by text "Account number" and index "1" has first following sibling that contains text from Excel "<rowindex>" columnName "current_account_1_bban"
+
+    And Assert element by text "Name" and index "2" has first following sibling that contains text from key "keyRecipientName"
+    And Assert address is displayed from remembered keys "keyStreet" and "keyCity"
+    And Assert element by text "Account number" and index "2" has first following sibling that contains text from key "keyRecipientAccountNumber"
+
+    And Assert element with text "Purpose" with following sibling contains text under key "keyPurpose"
+    And Assert element with text "Purpose code" with following sibling has text "289"
+    And Assert value date is todays date and in valid date format in Payment review
+#    And Assert element with text "Reference number" with following sibling contains text under key "keyReferenceNumber"
+
+    And Assert element by contains text "Back"
+    And Assert element by contains text "Cancel"
+    And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "2.00" and currency "RSD" with message "Success"
+    And Assert element by contains text "Success"
+
+    And Wait for element by contains text "Domestic payment"
+    And Click on normalized text "Upcoming payments"
+    And Wait for "3" seconds
+    And Refresh page
+    And Wait for first past payment
+
+#    And Assert first past or upcoming payment has purpose under key "keyPurpose"
+#    And Assert first upcoming payment has amount from key "keyPaymentAmount" in currency "RSD"
+#    And Assert first past or upcoming payment has name from key "keyRecipientName"
+#    And Assert first past or upcoming payment has today date
+
+    And Click on normalized text from key "keyRecipientName"
+    And Assert label "Recipient" in payment confirmation contains value under remembered key "keyRecipientName"
+    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyCity"
+    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyStreet"
+    And Assert label "Recipient account number" in payment confirmation has value under remembered key "keyRecipientAccountNumber"
+    And Assert field "Purpose code" in payment confirmation has text "289"
+    And Assert field "Order number" in payment confirmation match regex "^[a-zA-Z0-9]{14}$"
+#    And Assert label "Reference" in payment confirmation contains value under remembered key "keyReferenceNumber"
 
     And Assert field "Name" in payment confirmation has text from key "keyDebtorFullName"
     And Assert label "Account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_bban"

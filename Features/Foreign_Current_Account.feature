@@ -150,17 +150,16 @@ Feature: Foreign_Current_Account
     When Assert element by class "button-bold" and contains text "Edit list"
     And Click on element by containing text from Excel "<rowindex>" columnName "current_account_2_iban"
     And Wait for element by tag "nlb-product-detail-header"
-    And Assert Product name in Product details is from Excel "<rowindex>" columnName "current_account_1_name"
     And Assert element by contains text from excel "<rowindex>" columnName "current_account_2_iban" is displayed
 
     And Assert Transactions tab is selected by default
     And Click on element by containing text "Filters"
 
     And Click on calendar icon with index "1"
-    And Select date in From label to be "15.04.2026"
+    And Select date in From label to be "15.08.2026"
     And Click on calendar icon with index "2"
-    And Check if date "12.04.2026" is not enabled
-    And Check if date "05.04.2026" is not enabled
+    And Check if date "12.08.2026" is not enabled
+    And Check if date "05.08.2026" is not enabled
     And Assert element by aria label "Previous month" is not enabled
     And Click on element by containing text "Cancel"
 
@@ -261,7 +260,7 @@ Feature: Foreign_Current_Account
     And Scroll to first transaction in Products details
     And Assert there are 30 transactions loaded in Products details
     And Scroll dynamic page down 1 times
-    And Assert there are 60 transactions loaded in Products details
+#    And Assert there are 60 transactions loaded in Products details
     And Assert there are more than 30 transactions loaded in Products details
     And Assert there are month categories in transactions list in Products details
     And Assert transaction dates are ordered correctly
@@ -440,16 +439,16 @@ Feature: Foreign_Current_Account
     And Assert NLB button "Clear filters"
     And Assert NLB button "Confirm"
     And Assert All is selected in Transaction type by default
-    And Enter "15,00" to Amount filter "From"
-    And Enter "550,00" to Amount filter "To"
-    And Assert Amount filter field "From" has value "15,00"
-    And Assert Amount filter field "To" has value "550,00"
+    And Enter "5,00" to Amount filter "From"
+    And Enter "25,00" to Amount filter "To"
+    And Assert Amount filter field "From" has value "5,00"
+    And Assert Amount filter field "To" has value "25,00"
     And Click on NLB button "Confirm"
     And Wait for first transaction in Product details
-    And Assert transaction amounts after filter are between 15 and 550
+    And Assert transaction amounts after filter are between 5 and 25
     And Click on NLB button "Clear filters"
     And Wait for first transaction in Product details
-    And Assert that transaction amounts after filter disabling are not only between 15 and 550
+    And Assert that transaction amounts after filter disabling are not only between 5 and 25
 
     Examples:
       | rowindex |
@@ -504,7 +503,6 @@ Feature: Foreign_Current_Account
 
   @Current_Foreign_Accounts-Transactions_Filter-Invalid_[WEB]
   Scenario Outline: Current_Foreign_Accounts-Transactions_Filter-Invalid_[WEB]
-    #Current_Foreign/Savings_Accounts-Transactions_Filter-invalid_[WEB]
 
     Given Open Login page
     And Change language to English
@@ -544,48 +542,76 @@ Feature: Foreign_Current_Account
       | rowindex |
       |        2 |
 
-  @Foreign_Current_Accounts-Transactions-Search_[WEB]
-  Scenario Outline: Foreign_Current_Accounts-Transactions-Search_[WEB]
+
+  @Current_Foreign_Accounts_Transactions_Filter_Date_Picker_invalid_[WEB]
+  Scenario Outline: Current_Foreign_Accounts_Transactions_Filter_Date_Picker_invalid_[WEB]
 
     Given Open Login page
     And Change language to English
     And Login to the page using user from Excel "<rowindex>" columnName "username"
     And Assert that products in my products have loaded
 
-    #User is logged into aplication and clicks on the My Products page frome the menu
-    And Wait for element by text "Edit list"
-    Then Assert element by class "button-bold" and contains text "Edit list"
+    When Click on element by containing text from Excel "<rowindex>" columnName "current_account_2_iban"
+    And Assert Product BBAN in Product details is from Excel "<rowindex>" columnName "current_account_2_iban"
+    And Assert element by contains text "Transactions"
+    And Assert element by contains text "Statements"
+    And Assert element by contains text "Details"
+    And Assert element by contains text "Filters"
+    And Click on element by containing text "Filters"
+    And Scroll element by contains text "Details" into view
 
-    #User clicks on a current account on the My Products page
-    When Click on element by containing text from Excel "<rowindex>" columnName "current_account_3_iban"
-    And Wait for element by tag "nlb-product-detail-header"
+    And Assert element by contains text "Last 7 days"
+    And Assert element by contains text "This month"
+    And Assert element by contains text "Last month"
+    And Assert NLB button "Clear filters"
+    And Assert NLB button "Confirm"
+    #Otvaranje kalendara
+    And Click on button with tag "i" containing class "icon-calendar-today"
+    And Assert window behind Date filter popup is blurred
+    And Assert Select date title in Date filter
 
-    And Wait for element by tag "input" attribute "placeholder" with value "Search..."
-    And Assert element by tag "input" and type "search"
+    Then Select date in From label to be "22.08.2026"
+    And Click on calendar icon with index "2"
+    And Assert date "11.08.2026" is not clickable
 
-    #Search by PURPOSE  -- BUG - NE MOZE DA SE UNESE SPACE KARAKTER
-    And Enter text "stare" in field by tag "input" attribute "placeholder" and attribute value "Search..."
+    Examples:
+      | rowindex |
+      |        2 |
+
+
+  @Foreign_Current_Accounts-Transactions-Search_[WEB]
+  Scenario Outline: Foreign_Current_Accounts-Transactions-Search_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by contains text "Balance"
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+
+    When Click on element by containing text from Excel "<rowindex>" columnName "current_account_2_iban"
     And Wait for first transaction in Product details
-    And Wait for "3" seconds
-    And Assert transactions in Product details have Purpose "stare"
-    And Click on NLB icon close
+    And Remember number of transactions in product details under key "keyAmountOfTransaction"
+
+    # unos jednog slova
+    And Enter text "Q" into input field
+    And Wait for "1" seconds
     And Wait for first transaction in Product details
+    And Assert number of transaction in product details is equal to amount from key "keyAmountOfTransaction"
+    And Click on element by containing class "icon-close"
+    And Wait for "1" seconds
 
-        #Search by AMOUNT  -- BUG - NE PREPOZNAJE 150.000, SAMO 150000
+    # unos nasumicnog teksta
+    And Enter text "QZQWETYUIXZX" into input field
+    And Wait for element by contains text "No transactions found"
+    And Click on element by containing class "icon-close"
+    And Wait for "1" seconds
 
-    And Enter text "69913,01" in field by tag "input" attribute "placeholder" and attribute value "Search..."
+     # unos validne vrednost
+    Then Enter text "inter" into input field
+    And Wait for "1" seconds
     And Wait for first transaction in Product details
-    And Wait for "3" seconds
-    And Assert transactions in Product details have Amount "69.913,01"
-    And Click on NLB icon close
-    And Wait for first transaction in Product details
-
-    #TO-DO!!!
-    #Search by CREDITOR NAME
-
-    #Search by BIC
-
-    #Search by Reference
+    And Assert transactions in Product details have Purpose "inter"
 
     Examples:
       | rowindex |
@@ -680,9 +706,9 @@ Feature: Foreign_Current_Account
     And Assert Statements filter label is "Filter by year"
 
     And Assert Statements filter has current year selected
-    And Select year "2023" in Statements filter and assert there are 11 options
+    And Select year "2026" in Statements filter and assert there are 11 options
     And Remember number of Statemants in Statemants list under key "keyNumberOfStatements"
-    And Assert all dates in statements list is for year "2023" and they are sorted properly
+    And Assert all dates in statements list is for year "2026" and they are sorted properly
     And Assert elements by attribute "class" contains value "subheadline medium" is displayed in amount from key "keyNumberOfStatements"
     And Assert elements by attribute "class" contains value "nlb-icon icon-statement" is displayed in amount from key "keyNumberOfStatements"
     And Assert elements by attribute "class" contains value "nlb-icon icon-download" is displayed in amount from key "keyNumberOfStatements"

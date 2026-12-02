@@ -145,7 +145,7 @@ Feature: Upcoming_Payments
     And Assert label "Name" in payment confirmation contains value from excel "<rowindex>" columnName "account_details_owner"
     And Assert label "Account number" in payment confirmation contains value from excel "<rowindex>" columnName "current_account_1_bban"
     And Assert field "Address" in payment confirmation matches regex "(?s)^.+$"
-#    And Assert field "Payment status" in payment confirmation contains text "Pending"
+    And Assert field "Payment status" in payment confirmation contains text "Pending"
     # prelazak na drugi racun
     And Click on element by containing class "icon-chevron-down" with index "1"
     And Wait for "2" seconds

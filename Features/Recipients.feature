@@ -78,38 +78,81 @@ Feature: Recipients
     Given Open Login page
     And Change language to English
     And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Pay or transfer"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "fullNameKey"
 
-    When Click on tab "Recipients" from main sidebar
-    And Assert Recipient list in recipient tab is displayed
-    And Remember name of first Recipient in recipient tab under key "nameOfFirstRecipientKey"
-    And Click on first recipient
-    And Assert element by contains text "Recipient details"
-    And Assert element by contains text "Repeat one of the last 5 payments"
-    And Assert Recipient payments is displayed correctly
-    And Assert element by contains text "Delete"
-    And Assert element by contains text "Edit"
-    
-    And Click on element by containing text "Delete"
-    And Assert element by contains text "Delete recipient"
-    And Assert element by contains text "Are you sure you want to delete this recipient? This action cannot be undone"
-    And Assert element by contains text "Cancel"
-    And Assert element by contains text "Delete"
-    And Click on NLB button "Cancel"
-    And Assert Recipient payments is displayed correctly
-    And Click on element by containing text "Delete"
-    And Assert element by contains text "Cancel"
-    And Click on NLB button "Delete"
+    When Click on element by containing text "Payments"
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+
+    And Assert element by contains text "Account number"
+    And Enter text from Excel "<rowindex>" columnName "domestic_payment_bban" into "Account number" input field
+    And Assert element by contains text "Name"
+    And Enter random name into label with text "Name" with following sibling "div" that has descendant "input" and remember it under key "keyName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "Ritopek 21" into "street" input field and remember it under key "keyStreet"
+    And Assert element by contains text "City"
+    And Enter text "Grocka" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Click on element by containing text "Save recipient"
+    And Assert element by tag "nlb-check-box" index "1"
+    And Assert checkbox "Save recipient" is checked "true"
+    And Assert element by contains text "Payment"
+    And Assert element by contains text "In order to continue all input fields must be filled."
+    And Assert element by contains text "Payment amount"
+    And Enter text "5" into Payment amount input field and remember it under key "paymentAmountKey"
+    And Assert element by tag "input" contains aria label "RSD"
+    And Assert element by contains text "Purpose code"
+    And Assert element by contains text "Purpose"
+    And Assert element by contains text "Model"
+    And Assert element by contains text "Reference number"
+    And Assert element by contains text "Payment date"
+    And Assert Calendar filter is shown
+    And Assert element by contains text "Urgent payment"
+    And Assert element by tag "nlb-check-box" index "2"
+    And Assert element by contains text "Confirm"
+    And Assert element by contains text "Back"
+    And Click on element by containing text "Confirm"
+
+    And Wait for element by contains text "Payment amount"
+    And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "3.00" and currency "RSD" with message "Success"
     And Assert element by contains text "Success"
-    And Assert element by contains text "You have successfully deleted recipient."
+    And Assert element by contains text "Do you want to save payment data?"
+    And Assert element by contains text "Close without saving"
+    And Assert element by contains text "Save recipient"
+    And Assert element by contains text "Save template"
+    And Assert element by contains text "Save both"
+    And Click on normalized text "Save recipient"
+    And Assert element by contains text "Success"
+    And Wait for element by contains text "Domestic payment"
+    And Wait for "3" seconds
 
-    Then Wait for first recipient
-    And Assert text under key "nameOfFirstRecipientKey" is not displayed
-    And Click on tab "Payments" from main sidebar
-    And Click on element by containing text "Domestic payment"
-    And Wait for element by contains text "Debtor"
-    And Click on normalized text "Select from list"
-    And Click on normalized text "Select recipient"
-    And Assert text under key "nameOfFirstRecipientKey" is not displayed
+    Then Click on tab "Recipients" from main sidebar
+    And Wait for element by tag "section"
+    And Wait for "2" seconds
+    And Click on element with text from key "keyName"
+    And Wait for element by contains text "Delete"
+    And Click on element by containing text "Delete"
+    And Wait for element by contains text "Cancel"
+    And Assert element by contains text "Delete recipient"
+    And Assert element by contains text "Are you sure you want to delete this recipient?"
+    And Click on element by containing text "Cancel"
+    And Wait for element by tag "section"
+    And Wait for "2" seconds
+#    And Click on element with text from key "keyName"
+    And Wait for element by contains text "Delete"
+    And Click on element by containing text "Delete"
+    And Wait for element by contains text "Cancel"
+    And Wait for "3" seconds
+    And Click on button with descendant tag "div" contains text "Delete"
+    And Wait for element by contains text "Success"
+    And Assert element by contains text "You have successfully deleted recipient"
+    And Wait for element by tag "section"
+    And Wait for "3" seconds
+    And Assert element with text from key "keyName" is not displayed
 
     Examples:
       | rowindex |
@@ -155,6 +198,7 @@ Feature: Recipients
     And Assert payment amount under key is "paymentAmountKey" is displayed
     And Assert element by contains text "Fee"
     And Click on button with type "submit"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "3.00" and currency "RSD" with message "Success"
 
     And Assert element by contains text "Success"
     And Assert element by contains text "Do you want to save payment data?"
@@ -241,24 +285,33 @@ Feature: Recipients
       |        1 |
 
 
-    #Stabilizuj test kada ne bude imao bug. Sad moze da se menja account number
   @Payments_Recipient-Update_Recipient-Update_Account_number_[WEB]
   Scenario Outline: Payments_Recipient-Update_Recipient-Update_Account_number_[WEB]
 
     Given Open Login page
     And Change language to English
     And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Pay or transfer"
 
-    And Click on element by containing text "Pay or transfer"
+    When Click on element by containing text "Pay or transfer"
     And Click on element by tag "i" contains class "icon-recipients-list"
-    And Click on element by containing text "340-0000032535954-64"
+    And Wait for element by tag "nlb-rounded-square"
+    And Wait for "2" seconds
+    And Click on element by containing text "Select recipient"
+    And Wait for "2" seconds
+    And Click on element by containing text "205-" and index "2"
     And Remember recipient number and name
-    And Change input in label "Account number" to "205900102079784269"
-    And Enter amount "100"
+#    And Change input in label "Account number" to "205-9001020797842-69"
+    And Enter text "205-9001010537788-94" in "Account number" input field and remember under key "accountNumberKey"
+    And Enter amount "9"
     And Click on element by containing text "Confirm"
+    And Wait for element by contains text "Fee"
     And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "3.00" and currency "RSD" with message "Success"
+    And Wait for element by contains text "Success"
+    And Wait for "3" seconds
 
-    And Click on tab "Recipients" from main sidebar
+    Then Click on tab "Recipients" from main sidebar
     And Assert that recipient has same accNumber
 
     Examples:

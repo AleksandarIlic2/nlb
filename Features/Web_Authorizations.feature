@@ -115,7 +115,9 @@ Feature: Web_Authorizations
     And Click on element by containing text "Confirm"
 
     Then Use mobile app to reject payment
-    And Wait for element by contains text "Select from list"
+#    And Wait for element by contains text "Select from list"
+    And Wait for element by contains text "Payment confirmation rejected"
+    And Assert element by contains text "Domestic payment"
 
     Examples:
       | rowindex |

@@ -119,10 +119,12 @@ Feature: Payments_Archive
     And Click on element by containing text "Executed"
     And Click on element by containing text "Rejected"
     And Click on element by containing text "Confirm"
-#    And Assert transaction status in Past payments are Rejected
+    And Assert transaction status in Past payments are Rejected
 
     And Click on element by containing text "Executed"
     And Click on NLB button "Confirm"
+    And Wait for first past payment
+    And Wait for "2" seconds
     And Assert transaction status in Past payments are Executed or Rejected
 
     Examples:
@@ -267,7 +269,7 @@ Feature: Payments_Archive
     And Wait for "2" seconds
     And Click on element by containing text from Excel "<rowindex>" columnName "current_account_1_iban"
     And Wait for "2" seconds
-    And Enter text "Internal" into input field
+    And Enter text "Inter" into input field
     And Wait for "2" seconds
     And Click on first Executed past payment
     And Wait for element by contains text "Repeat payment"
@@ -276,7 +278,8 @@ Feature: Payments_Archive
     And Assert field "Recipient" in payment confirmation matches regex "^.+$"
     And Assert field "Recipient address" in payment confirmation matches regex "(?s)^.+$"
     And Assert field "Recipient account number" in payment confirmation matches regex "^\d{3}-\d{13}-\d{2}$"
-    And Assert field "Urgent" in payment confirmation matches regex "^(Yes|No)$"
+    And Assert element by contains text "Urgent" is not displayed
+#    And Assert field "Urgent" in payment confirmation matches regex "^(Yes|No)$"
 #    And Assert field "Purpose code" in payment confirmation matches regex "^\d{3}$"
     And Assert field "Purpose" in payment confirmation matches regex "^.+$"
     And Assert field "Payment date" in payment confirmation matches regex "^\d{2}\.\d{2}\.\d{4},\s\d{2}:\d{2}$"
@@ -292,7 +295,7 @@ Feature: Payments_Archive
     And Wait for "2" seconds
     And Click on element by containing text from Excel "<rowindex>" columnName "savings_account_1_number"
     And Wait for "2" seconds
-    And Enter text "Internal" into input field
+    And Enter text "Inter" into input field
     And Wait for "2" seconds
     And Click on first Executed past payment
     And Wait for element by contains text "Repeat payment"
@@ -300,7 +303,8 @@ Feature: Payments_Archive
     And Assert element by contains text "Repeat payment"
     And Assert field "Recipient" in payment confirmation matches regex "^.+$"
     And Assert field "Recipient address" in payment confirmation matches regex "(?s)^.+$"
-    And Assert field "Recipient account" in payment confirmation matches regex "^\d{3}-\d{13}-\d{2}$"
+    And Assert field "Recipient account number" in payment confirmation matches regex "^\d{3}-\d{13}-\d{2}$"
+    And Assert element by contains text "Urgent" is not displayed
     And Assert field "Urgent payment" in payment confirmation matches regex "^(Yes|No)$"
 #    And Assert field "Purpose code" in payment confirmation matches regex "^\d{3}$"
     And Assert field "Purpose" in payment confirmation matches regex "^.+$"
@@ -621,7 +625,7 @@ Feature: Payments_Archive
 
     And Assert element by contains text "Domestic payment"
     And Assert element by contains text "Debtor"
-    And Click on element by containing class "softDarkShadow" with index "2"
+#    And Click on element by containing class "softDarkShadow" with index "2"
     And Wait for element by contains text "City"
     And Enter text "Juzni bulevar 55" into "street" input field and remember it under key "keyStreet"
     And Enter text "Beograd" into "City" input field and remember it under key "keyCity"
@@ -718,3 +722,68 @@ Feature: Payments_Archive
     Examples:
       | rowindex |
       |        3 |
+
+
+  @Payments_Payments_Arhive_Search_Payments_[WEB]
+  Scenario Outline: Payments_Payments_Arhive_Search_Payments_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by contains text "Balance"
+    And Click on tab "Payments" from main sidebar
+    And Wait for first past payment
+    And Wait for "2" seconds
+
+    When Remember number of payments archive transactions in payments archive under key "keyAmountOfTransaction"
+
+    # unos jednog slova
+    And Enter text "Q" into input field
+    And Wait for "1" seconds
+    And Wait for first past payment
+    And Assert number of payments archive transactions is equal to amount from key "keyAmountOfTransaction"
+    And Click on element by containing class "icon-close"
+    And Wait for "1" seconds
+
+    # unos nasumicnog teksta
+    And Enter text "QZQWETYUIXZX" into input field
+    And Wait for element by contains text "No past payments"
+    And Click on element by containing class "icon-close"
+    And Wait for "1" seconds
+
+     # unos validne vrednost
+    Then Enter text "inter" into input field
+    And Wait for "1" seconds
+    And Wait for first past payment
+    And Assert payments archive transactions have Purpose that contains "inter"
+
+    Examples:
+      | rowindex |
+      |        1 |
+
+
+  @Payments_Payments_Archive_Filter_Payments_By_Amount_[WEB]
+  Scenario Outline: Payments_Payments_Archive_Filter_Payments_By_Amount_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by contains text "Domestic payment"
+    And Click on element by containing text "Past payments"
+    And Assert payments in past payments have loaded
+    And Click on element by id "filters-header"
+
+    Then Enter text "7" in field by xPath "(//label[contains(text(),'From')]//following-sibling::div/input)[1]"
+    And Enter text "15" in field by xPath "(//label[contains(text(),'To')]//following-sibling::div/input)[1]"
+    And Click on NLB button "Confirm"
+    And Wait for first past payment
+    And Assert transaction amounts after filter are between 7 and 15 in past payments
+    And Click on NLB button "Clear filter"
+    And Assert payments in past payments have loaded
+    And Assert that transaction amounts after filter disabling are not only between 7 and 15 in past payments
+
+    Examples:
+      | rowindex |
+      |        1 |

@@ -102,15 +102,15 @@ Feature: Current_Accounts
     And Assert element by contains text "Edit"
 
     Then Click on element by xpath "//*[contains(@class, 'icon-chevron')]"
-    And Click on element by text " Realized "
+    And Click on element by containing text "Realized"
     And Assert all cheques have status "Realized"
 
     And Click on element by xpath "//*[contains(@class, 'icon-chevron')]"
-    And Click on element by text " Unrealized "
+    And Click on element by containing text "Unrealized"
     And Assert all cheques have status "Unrealized"
 
     And Click on element by xpath "//*[contains(@class, 'icon-chevron')]"
-    And Click on element by text " Cancelled "
+    And Click on element by containing text "Cancelled"
     And Assert all cheques have status "Cancelled"
     
 

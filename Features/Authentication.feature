@@ -59,3 +59,23 @@ Feature: Authentication
     Examples:
       | rowindex |
       |        1 |
+
+
+  @Authentication_Web_Login_Forgot_Credentials_[WEB]
+  Scenario Outline: Authentication_Web_Login_Forgot_Credentials_[WEB]
+
+    Given Open Login page
+    And Change language to English
+
+    When Click on element by containing text "Forgotten credentials?"
+    And Wait for element by contains text "Forgotten credentials instructions"
+    And Assert element by contains text "Forgotten username or PIN"
+    And Assert element by contains text "If you forgot your username or PIN, please call our Contact center on 011 201 86 00, or visit NLB branch."
+    And Assert element by contains text "OK"
+
+    Then Click on element by containing text "OK"
+    And Assert element by tag "div" contains text "NLB" and descendant tag "span" contains text "Klik"
+
+    Examples:
+      | rowindex |
+      |        1 |

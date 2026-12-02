@@ -86,25 +86,53 @@ Feature: Manage_Products
     And Click on element by text "Edit list"
     And Wait for element by class "icon-eye"
 
-
      #PROMENA IMENA TEKUCIH RACUNA
     And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" into "First current account"
     And Assert element by text "First current account" index "2" is displayed
-    And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" to previous one
+
+    And Change name of product from excel "<rowindex>" columnName "current_account_2_iban" into "First foreign account"
+    And Assert element by text "First current account" index "2" is displayed
     #PROMENA IMENA KARTICA
     And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" into "First credit card"
+    And Wait for "5" seconds
     And Assert element by text "First credit card" index "2" is displayed
-    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" to previous one
-
     #PROMENA IMENA STEDNJE
     And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into "First savings account"
     And Assert element by text "First savings account" index "2" is displayed
-    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" to previous one
     #PROMENA OROCENE STEDNJE
     And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into "First term deposits"
     And Assert element by text "First term deposits" index "2" is displayed
-    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" to previous one
+    #PROMENA KREDITA
+    And Change name of product from excel "<rowindex>" columnName "loan_account_2_number" into "First loan"
+    And Assert element by text "First loan" index "2" is displayed
 
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Assert element by contains text "First current account"
+    And Assert element by contains text "First foreign account"
+    And Assert element by contains text "First credit card"
+    And Assert element by contains text "First savings account"
+    And Assert element by contains text "First term deposits"
+    And Assert element by contains text "First loan"
+    And Click on element by text "Edit list"
+    And Wait for element by class "icon-eye"
+
+    And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" to previous one
+    And Change name of product from excel "<rowindex>" columnName "current_account_2_iban" to previous one
+    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" to previous one
+    And Wait for "5" seconds
+    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" to previous one
+    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" to previous one
+    And Change name of product from excel "<rowindex>" columnName "loan_account_2_number" to previous one
+
+    Then Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Assert element by contains text "First current account" is not displayed
+    And Assert element by contains text "First foreign account" is not displayed
+    And Assert element by contains text "First credit card" is not displayed
+    And Assert element by contains text "First savings account" is not displayed
+    And Assert element by contains text "First term deposits" is not displayed
+    And Assert element by contains text "First loan" is not displayed
 
     Examples:
       | rowindex |
@@ -124,99 +152,103 @@ Feature: Manage_Products
     And Click on element by text "Edit list"
     And Wait for element by class "icon-eye"
 
-    Then Change name of product from excel "<rowindex>" columnName "current_account_1_iban" into more than fifty characters
-    Then Assert element by text "You have reached the maximum number of characters. 50/50."
+    And Change name of product from excel "<rowindex>" columnName "current_account_1_iban" into more than fifty characters
+    And Assert element by text "You have reached the maximum number of characters. 50/50."
     And Click on element by text " Cancel "
 
-    Then Change name of product from excel "<rowindex>" columnName "credit_card_1_number" into more than fifty characters
-    Then Assert element by text "You have reached the maximum number of characters. 50/50."
+    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" into more than fifty characters
+    And Assert element by text "You have reached the maximum number of characters. 50/50."
     And Click on element by text " Cancel "
 
-    Then Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into more than fifty characters
-    Then Assert element by text "You have reached the maximum number of characters. 50/50."
+    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into more than fifty characters
+    And Assert element by text "You have reached the maximum number of characters. 50/50."
     And Click on element by text " Cancel "
 
-    Then Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into more than fifty characters
-    Then Assert element by text "You have reached the maximum number of characters. 50/50."
+    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into more than fifty characters
+    And Assert element by text "You have reached the maximum number of characters. 50/50."
     And Click on element by text " Cancel "
 
-    Then Change name of product from excel "<rowindex>" columnName "current_account_1_iban" into " "
-  #And Assert acc name for iban from excel "<rowindex>" columnName "current_account_1_bban"
+    And Change name of product from excel "<rowindex>" columnName "current_account_1_bban" into " "
+    And Wait for "1" seconds
+    And Assert acc name for iban from excel "<rowindex>" columnName "current_account_1_bban"
 
     Then Change name of product from excel "<rowindex>" columnName "credit_card_1_number" into " "
+    And Wait for "1" seconds
     And Assert acc name for iban from excel "<rowindex>" columnName "credit_card_1_number"
 
-    Then Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into " "
+    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into " "
+    And Wait for "1" seconds
     And Assert acc name for iban from excel "<rowindex>" columnName "savings_account_1_number"
 
-    Then Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into " "
+    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into " "
+    And Wait for "1" seconds
     And Assert acc name for iban from excel "<rowindex>" columnName "term_deposits_1_account_number"
 
     Examples:
       | rowindex |
       |        1 |
-
-  @Manage_Products-Nickname_Product_[WEB]
-  Scenario Outline: Manage_Products-Nickname_Product_[WEB]
-
-    Given Open Login page
-    And Change language to English
-    And Login to the page using user from Excel "<rowindex>" columnName "username"
-    And Wait for element by text "Pay or transfer"
-
-    When Click on tab "My Products" from main sidebar
-    And Wait for element by text "Edit list"
-    And Assert element by class "button-bold" containing text "Edit list"
-    And Click on element by text "Edit list"
-    And Wait for element by class "icon-eye"
-
-     #PROMENA IMENA TEKUCIH RACUNA
-    And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" into "First current account"
-    And Change name of product from excel "<rowindex>" columnName "current_account_1_iban" into "Second current account"
-
-    #PROMENA IMENA KARTICA
-    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" into "First credit card"
-    And Wait for "10" seconds
-    And Change name of product from excel "<rowindex>" columnName "credit_card_2_number" into "Second credit card"
-    And Wait for "10" seconds
-
-    #PROMENA IMENA STEDNJE
-    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into "First savings account"
-    And Change name of product from excel "<rowindex>" columnName "savings_account_2_number" into "Second savings account"
-
-    #PROMENA OROCENE STEDNJE
-    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into "First term deposits"
-
-    #PROMENA KREDITA
-    And Change name of product from excel "<rowindex>" columnName "loan_account_1_number" into "First loan"
-    #Then Change name of the first product "Foreign currency payment accounts2"
-    And Click on tab "My Products" from main sidebar
-    And Assert element by contains text "First current account"
-    And Assert element by contains text "Second current account"
-    And Assert element by contains text "First credit card"
-    And Assert element by contains text "Second credit card"
-    And Assert element by contains text "First savings account"
-    And Assert element by contains text "Second savings account"
-    And Assert element by contains text "First term deposits"
-    And Assert element by contains text "First loan"
-    And Click on element by text "Edit list"
-    And Wait for element by class "icon-eye"
-
-#    Then Change name of the first product "Foreign currency payment accounts"
-    And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" to previous one
-    And Change name of product from excel "<rowindex>" columnName "current_account_1_iban" to previous one
-    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" to previous one
-    And Wait for "10" seconds
-    And Change name of product from excel "<rowindex>" columnName "credit_card_2_number" to previous one
-    And Wait for "10" seconds
-    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" to previous one
-    And Change name of product from excel "<rowindex>" columnName "savings_account_2_number" to previous one
-    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" to previous one
-    And Change name of product from excel "<rowindex>" columnName "loan_account_1_number" to previous one
-
-    Examples:
-      | rowindex |
-      |        1 |
+#
+#  @Manage_Products-Nickname_Product_[WEB]
+#  Scenario Outline: Manage_Products-Nickname_Product_[WEB]
+#
+#    Given Open Login page
+#    And Change language to English
+#    And Login to the page using user from Excel "<rowindex>" columnName "username"
+#    And Wait for element by text "Pay or transfer"
+#
+#    When Click on tab "My Products" from main sidebar
+#    And Wait for element by text "Edit list"
+#    And Assert element by class "button-bold" containing text "Edit list"
+#    And Click on element by text "Edit list"
+#    And Wait for element by class "icon-eye"
+#
+#     #PROMENA IMENA TEKUCIH RACUNA
+#    And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" into "First current account"
+#    And Change name of product from excel "<rowindex>" columnName "current_account_1_iban" into "Second current account"
+#
+#    #PROMENA IMENA KARTICA
+#    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" into "First credit card"
+#    And Wait for "10" seconds
+#    And Change name of product from excel "<rowindex>" columnName "credit_card_2_number" into "Second credit card"
+#    And Wait for "10" seconds
+#
+#    #PROMENA IMENA STEDNJE
+#    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" into "First savings account"
+##    And Change name of product from excel "<rowindex>" columnName "savings_account_2_number" into "Second savings account"
+#
+#    #PROMENA OROCENE STEDNJE
+#    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" into "First term deposits"
+#
+#    #PROMENA KREDITA
+#    And Change name of product from excel "<rowindex>" columnName "loan_account_1_number" into "First loan"
+#    #Then Change name of the first product "Foreign currency payment accounts2"
+#    And Click on tab "My Products" from main sidebar
+#    And Assert element by contains text "First current account"
+#    And Assert element by contains text "Second current account"
+#    And Assert element by contains text "First credit card"
+#    And Assert element by contains text "Second credit card"
+#    And Assert element by contains text "First savings account"
+##    And Assert element by contains text "Second savings account"
+#    And Assert element by contains text "First term deposits"
+#    And Assert element by contains text "First loan"
+#    And Click on element by text "Edit list"
+#    And Wait for element by class "icon-eye"
+#
+##    Then Change name of the first product "Foreign currency payment accounts"
+#    And Change name of product from excel "<rowindex>" columnName "current_account_2_bban" to previous one
+#    And Change name of product from excel "<rowindex>" columnName "current_account_1_iban" to previous one
+#    And Change name of product from excel "<rowindex>" columnName "credit_card_1_number" to previous one
+#    And Wait for "10" seconds
+#    And Change name of product from excel "<rowindex>" columnName "credit_card_2_number" to previous one
+#    And Wait for "10" seconds
+#    And Change name of product from excel "<rowindex>" columnName "savings_account_1_number" to previous one
+##    And Change name of product from excel "<rowindex>" columnName "savings_account_2_number" to previous one
+#    And Change name of product from excel "<rowindex>" columnName "term_deposits_1_account_number" to previous one
+#    And Change name of product from excel "<rowindex>" columnName "loan_account_1_number" to previous one
+#
+#    Examples:
+#      | rowindex |
+#      |        1 |
 
   @Manage_Products-Favorite_account_[WEB]
   Scenario Outline: Manage_Products-Favorite_account_[WEB]

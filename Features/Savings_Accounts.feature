@@ -274,12 +274,12 @@ Feature: Saving_Accounts
     And Click on button with tag "i" containing class "icon-calendar-today"
     And Assert window behind Date filter popup is blurred
     And Assert Select date title in Date filter
-    And Select date in From label to be "20.07.2026"
-    And Select date in To label to be "25.07.2026"
+    And Select date in From label to be "01.10.2026"
+    And Select date in To label to be "30.10.2026"
     And Click on element by containing text "Confirm"
     And Scroll element by contains text "end of the list" into view
 
-    Then Assert transaction dates are between "20.07.2026" and "25.07.2026"
+    Then Assert transaction dates are between "01.10.2026" and "30.10.2026"
     And Scroll element by contains text "Clear filters" into view
     And Click on element by containing text "Clear filters"
 
@@ -575,10 +575,10 @@ Feature: Saving_Accounts
     And Click on element by containing class "icon-close"
     And Wait for "1" seconds
 
-    And Enter text "INTERNAL" in field by tag "input" attribute "placeholder" and attribute value "Search..."
+    And Enter text "INTER" in field by tag "input" attribute "placeholder" and attribute value "Search..."
     And Wait for "1" seconds
     And Wait for first transaction in Product details
-    And Assert transactions in Product details have Purpose "INTERNAL TRANSFER"
+    And Assert transactions in Product details have Purpose "INTER"
     And Click on element by attribute "name" and value "icon-close"
 
     Then Enter text "1,00" in field by tag "input" attribute "placeholder" and attribute value "Search..."

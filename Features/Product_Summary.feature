@@ -416,31 +416,31 @@ Feature: Product_Summary
     Examples:
       | rowindex |
       |        1 |
-#
-#
-#  @Product_Summary-Credit_Card_List_[WEB]
-#  Scenario Outline: Product_Summary-Credit_Card_List_[WEB]
-#
-#    Given Open Login page
-#    And Change language to English
-#    And Login to the page using user from Excel "<rowindex>" columnName "username"
-#    And Wait for element by text "Pay or transfer"
-#    And Assert that products in my products have loaded
-#    And Assert element by class "button-bold"
-#
-#    When Scroll to account from excel "<rowindex>" columnName "credit_card_2_number" in my products page
-#    And Assert Credit cards icons is displayed
-#    And Assert Credit cards product names is displayed
-#    And Assert Credit cards account numbers is displayed
-#    And Assert Credit cards current balances is displayed
-#
-#    Then Click on element from Excel "<rowindex>" contains text columnName "credit_card_2_number"
-#    And Wait for first transaction in Product details
-#    And Assert tabs in Product details are displayed correctly for Credit Cards
-#
-#    Examples:
-#      | rowindex |
-#      |        1 |
+
+
+  @Product_Summary-Credit_Card_List_[WEB]
+  Scenario Outline: Product_Summary-Credit_Card_List_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Pay or transfer"
+    And Assert that products in my products have loaded
+    And Assert element by class "button-bold"
+
+    When Scroll to account from excel "<rowindex>" columnName "credit_card_2_number" in my products page
+    And Assert Credit cards icons is displayed
+    And Assert Credit cards product names is displayed
+    And Assert Credit cards account numbers is displayed
+    And Assert Credit cards current balances is displayed
+
+    Then Click on element from Excel "<rowindex>" contains text columnName "credit_card_2_number"
+    And Wait for first transaction in Product details
+    And Assert tabs in Product details are displayed correctly for Credit Cards
+
+    Examples:
+      | rowindex |
+      |        1 |
 
   @Product_Summary-Current_Foreign_Accounts_List_[WEB]
   Scenario Outline: Product_Summary-Current_Foreign_Accounts_List_[WEB]

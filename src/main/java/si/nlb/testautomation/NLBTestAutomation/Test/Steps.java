@@ -1184,10 +1184,16 @@ public class Steps {
         hp.ClickOnElement(element);
     }
 
+//    @And("Assert document with name {string} is downloaded")
+//    public void assertDocumentWithNameIsDownloaded(String name) {
+//        //String path = DataManager.getDataFromHashDatamap("1", "pdf_download_path");
+//        String path = System.getProperty("user.home") + "\\Downloads";
+//        assertTrue(Utilities.waitForDownloadAndCheckItByName(path, name, 100, 10));
+//    }
+
     @And("Assert document with name {string} is downloaded")
     public void assertDocumentWithNameIsDownloaded(String name) {
-        //String path = DataManager.getDataFromHashDatamap("1", "pdf_download_path");
-        String path = System.getProperty("user.home") + "\\Downloads";
+        String path = Paths.get(System.getProperty("user.home"), "Downloads").toString();
         assertTrue(Utilities.waitForDownloadAndCheckItByName(path, name, 100, 10));
     }
 
@@ -2680,7 +2686,8 @@ public class Steps {
 
     @And("Assert transaction amounts after filter are between {double} and {double} in past payments")
     public void assertTransactionAmountsAfterFilterAreBetweenAndInPastPayments(double lowerBound, double upperBound) throws Throwable {
-        String xPath = "//h5/nlb-amount/div/div[2]";
+//        String xPath = "//h5/nlb-amount/div/div[2]";
+        String xPath = "//nlb-amount/div/div[2]";
         List<WebElement> elements = SelectByXpath.CreateElementsByXpath(xPath);
 
         boolean allInRange = true;
@@ -2714,7 +2721,8 @@ public class Steps {
 
     @And("Assert that transaction amounts after filter disabling are not only between {double} and {double} in past payments")
     public void assertThatTransactionAmountsAfterFilterDisablingAreNotOnlyBetweenAndInPastPayments(double lowerBound, double upperBound) throws Throwable {
-        String xPath = "//h5/nlb-amount/div/div[2]";
+//        String xPath = "//h5/nlb-amount/div/div[2]";
+        String xPath = "//nlb-amount/div/div[2]";
         List<WebElement> elements = SelectByXpath.CreateElementsByXpath(xPath);
 
         boolean allInRange = true;
@@ -4087,7 +4095,6 @@ public class Steps {
         WebElement toCurrencyElement = SelectByXpath.CreateElementByXpath(toCurrencyxPath);
         assertTrue(toCurrencyElement.isDisplayed());
         assertEquals("RSD", toCurrencyElement.getAttribute("value"));
-
     }
 
     @And("Assert Advanced filters Amount range fields for Foreign accounts are correct displayed")
@@ -4382,14 +4389,12 @@ public class Steps {
 
     @And("Assert transactions in Product details have Purpose {string}")
     public void assertTransactionsInProductDetailsHavePurpose(String expectedPurpose) throws Throwable {
-        //transactions purposes //nlb-transaction-card//h4//nlb-heading-text//div[contains(@class,'heading-5')]
-        //String purposeXpath = "//nlb-transaction-card//div/div[2]//nlb-heading-text/h5[contains(@class,'tw-text-gray-100')]";
         String purposeXpath = "//nlb-transaction-card//div[contains(@class,'heading-5') and contains(@class,'tw-text-gray-100')]";
         List<WebElement> purposeElements = SelectByXpath.CreateElementsByXpath(purposeXpath);
         for (WebElement element : purposeElements) {
             System.out.println("-> " + element.getAttribute("innerText"));
            // assertEquals(expectedPurpose.trim(), element.getAttribute("innerText").trim());
-            assertTrue(element.getAttribute("innerText").contains(expectedPurpose));
+            assertTrue(element.getAttribute("innerText").toLowerCase().contains(expectedPurpose.toLowerCase()));
         }
     }
 
@@ -4678,7 +4683,6 @@ public class Steps {
             assertTrue(oedElement.isDisplayed());
             System.out.println("DATUM:" + oedElement.getAttribute("innerText"));
             assertTrue(oedElement.getAttribute("innerText").equals("until changed") || oedElement.getAttribute("innerText").matches("\\d{1,2}\\.\\d{1,2}\\.\\d{4}"));
-
     }
 
     @And("Assert Interest rate is displayed correctly in Financial details for Current account")
@@ -9933,11 +9937,7 @@ public class Steps {
         String iban = DataManager.getDataFromHashDatamap(rowindex, columnName);
         String savedName = (String) DataManager.userObject.get(iban);
         // XPath da ponovo dohvati trenutni naziv sa ekrana
-        String xPathForAccountsName =
-                "//*[contains(text(),'" + iban + "')]"
-                        + "/ancestor::div[contains(@class,'tw-text-gray-40')]"
-                        + "/preceding-sibling::div"
-                        + "//div[contains(@class,'heading-5') or contains(@class,'subheadline')]";
+        String xPathForAccountsName = "//*[contains(text(),'" + iban + "')]/ancestor::div[contains(@class,'tw-text-gray-40')]/preceding-sibling::div//div[contains(@class,'heading-5') or contains(@class,'subheadline')]";
 
         WebElement currentNameEl = SelectByXpath.CreateElementByXpath(xPathForAccountsName);
         String currentName = currentNameEl.getText().trim();
@@ -11200,7 +11200,7 @@ public class Steps {
         String ariaLabel = targetDate.format(DateTimeFormatter.ofPattern("d-M-yyyy"));
 
         System.out.println(ariaLabel);
-        String dayXPath = "//*[@role='gridcell' and @aria-label='" + ariaLabel + "']";
+        String dayXPath = "//*[@role='gridcell' and @aria-label='" + ariaLabel + "' and not(contains(@class, 'hidden'))]";
         String prevMonthButtonXPath = "//*[contains(@aria-label, 'Previous month')]";
 
         for (int i = 0; i < 24; i++) {
@@ -11733,14 +11733,8 @@ public class Steps {
 
     @And("Remember recipient number and name")
     public void rememberRecipientNumberAndName() {
-
-        WebElement accountNumberInput = driver.findElement(
-                By.xpath("//label[normalize-space()='Account number']/following-sibling::div//input")
-        );
-
-        WebElement nameInput = driver.findElement(
-                By.xpath("//label[contains(normalize-space(),'First and last name')]/following-sibling::div//input")
-        );
+        WebElement accountNumberInput = driver.findElement(By.xpath("//label[normalize-space()='Account number']/following-sibling::div//input"));
+        WebElement nameInput = driver.findElement(By.xpath("//label[contains(normalize-space(),'Name')]/following-sibling::div//input"));
 
         String accountNumberValue = accountNumberInput.getAttribute("value");
         String nameValue = nameInput.getAttribute("value");
@@ -11763,22 +11757,14 @@ public class Steps {
 
     @And("Assert that recipient has same accNumber")
     public void assertThatRecipientHasSameAccNumber() {
-
         String recipientName = (String) DataManager.userObject.get("recipientName");
-        WebElement recipientItem = driver.findElement(
-                By.xpath("//nlb-contact-item[.//div[contains(@class,'callout') and normalize-space()='"
-                        + recipientName + "']]")
-        );
+        WebElement recipientItem = driver.findElement(By.xpath("//nlb-contact-item[.//div[contains(@class,'callout') and normalize-space()='" + recipientName + "']]"));
 
-        WebElement accountNumberElement = recipientItem.findElement(
-                By.xpath(".//div[contains(@class,'subheadline') and contains(text(),'-')]")
-        );
-
+        WebElement accountNumberElement = recipientItem.findElement(By.xpath(".//div[contains(@class,'subheadline') and contains(text(),'-')]"));
         String actualAccountNumber = accountNumberElement.getText().trim();
 
         String expectedAccountNumber = (String) DataManager.userObject.get("recipientNumber");
         assertEquals("Account number for recipient '" + recipientName + "' should NOT be changed",expectedAccountNumber.replace("-",""), actualAccountNumber.replace("-",""));
-
     }
 
     @And("Assert Savings account are sorted correctly")
@@ -12420,6 +12406,46 @@ public class Steps {
         }
     }
 
+    @And("Assert transaction dates in Loans are between {string} and today")
+    public void assertTransactionDatesInLoansAreBetweenAndToday(String fromDateString) throws Throwable {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate fromDate = LocalDate.parse(fromDateString, formatter);
+        LocalDate toDate = LocalDate.now();
+
+        String datesXPath = "//*[contains(@class, 'line medium tw-text-gray-300')]";
+        List<WebElement> datesElements = SelectByXpath.CreateElementsByXpath(datesXPath);
+        assertFalse("Transakcije nisu pronadjene", datesElements.isEmpty());
+
+        int checkedDates = 0;
+
+        for (WebElement element : datesElements) {
+            String rawText = element.getText().trim();
+            if (rawText.isEmpty())
+                continue;
+
+            Matcher matcher = Pattern.compile("\\d{2}\\.\\d{2}\\.\\d{4}").matcher(rawText);
+            if (!matcher.find())
+                Assert.fail("Ne mogu da izvucem datum iz: '" + rawText + "'");
+
+            String dateString = matcher.group();
+            LocalDate date = LocalDate.parse(dateString, formatter);
+
+            Assert.assertFalse(
+                    "Transakcija sa datumom " + date + " je PRE od from datuma " + fromDate,
+                    date.isBefore(fromDate)
+            );
+
+            Assert.assertFalse(
+                    "Transakcija sa datumom " + date + " je POSLE danasnjeg datuma " + toDate,
+                    date.isAfter(toDate)
+            );
+
+            checkedDates++;
+        }
+
+        Assert.assertTrue("Nijedan datum transakcije nije proveren", checkedDates > 0);
+    }
+
     @Then("Click on Loan button {string}")
     public void clickOnLoanButton(String text) throws Throwable {
         String xPath = "//nlb-heading-text//a[text()='" + text + "']";
@@ -12572,7 +12598,7 @@ public class Steps {
     @And("Click on element with text from key {string}")
     public void clickOnElementWithTextFromKey(String key) throws Throwable {
         String keyText = DataManager.userObject.get(key).toString();
-        String xPath = "(//*[normalize-space()='" + keyText + "'])[1]";
+        String xPath = "(//*[normalize-space()='" + keyText + "' and not(contains(@class, 'hidden'))])";
         WebElement element = SelectByXpath.CreateElementByXpath(xPath);
         element.click();
     }
@@ -13276,7 +13302,7 @@ public class Steps {
         System.out.println("PRE UNOSA: " + element.getAttribute("value"));
 
         element.click();
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        element.sendKeys(Keys.chord(Keys.COMMAND, "a"));
         element.sendKeys(Keys.DELETE);
         System.out.println("POSLE BRISANJA: " + element.getAttribute("value"));
 
@@ -13302,7 +13328,7 @@ public class Steps {
         System.out.println("PRE UNOSA: " + element.getAttribute("value"));
 
         element.click();
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        element.sendKeys(Keys.chord(Keys.COMMAND, "a"));
         element.sendKeys(Keys.DELETE);
         System.out.println("POSLE BRISANJA: " + element.getAttribute("value"));
 
@@ -13386,7 +13412,7 @@ public class Steps {
         WebElement element = SelectByXpath.CreateElementByXpath(xPath);
 
         element.click();
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        element.sendKeys(Keys.chord(Keys.COMMAND, "a"));
         element.sendKeys(Keys.DELETE);
         element.sendKeys(text);
     }
@@ -13400,6 +13426,7 @@ public class Steps {
         Assert.assertEquals(charNumber, value == null ? 0 : value.length());
     }
 
+
     @And("Assert date {string} is not clickable")
     public void assertDateIsNotClickable(String dateString) {
         WebDriver driver = Base.driver;
@@ -13407,17 +13434,15 @@ public class Steps {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
         LocalDate targetDate = LocalDate.parse(dateString, formatter);
 
-        String day = String.valueOf(targetDate.getDayOfMonth());
-        String month = getSrpskiNazivMeseca(targetDate.getMonth());
-        int year = targetDate.getYear();
+        String ariaLabel = targetDate.format(DateTimeFormatter.ofPattern("d-M-yyyy"));
 
-        String fullTarget = day + ". " + month + " " + year;
-
-        String dateXPath = "//div[contains(@aria-label, '" + fullTarget + "')]";
+        String dateXPath = "//*[@role='gridcell' and @aria-label='" + ariaLabel
+                + "' and not(contains(@class, 'hidden'))]";
 
         WebElement dateElement = driver.findElement(By.xpath(dateXPath));
 
-        Assert.assertTrue("Datum nije pronađen: " + fullTarget, dateElement.isDisplayed());
+        Assert.assertTrue("Datum nije pronađen ili nije vidljiv: " + ariaLabel,
+                dateElement.isDisplayed());
 
         String ariaDisabled = dateElement.getAttribute("aria-disabled");
         String classAttr = dateElement.getAttribute("class");
@@ -13426,8 +13451,9 @@ public class Steps {
                 "true".equalsIgnoreCase(ariaDisabled)
                         || (classAttr != null && classAttr.toLowerCase().contains("disabled"));
 
-        Assert.assertTrue("Datum " + fullTarget + " je clickable, a ne bi smeo da bude.", notClickable);
+        Assert.assertTrue("Datum " + ariaLabel + " je clickable, a ne bi smeo da bude.", notClickable);
     }
+
 
     @And("Click on Recipient account selector in Domestic payment")
     public void clickOnRecipientAccountSelectorInDomesticPayment() throws Throwable {
@@ -13679,7 +13705,7 @@ public class Steps {
         WebElement element = SelectByXpath.CreateElementByXpath(xPath);
 //        element.clear();
 //        element.sendKeys(text);
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        element.sendKeys(Keys.chord(Keys.COMMAND, "a"));
         element.sendKeys(Keys.DELETE);
         element.sendKeys(Keys.TAB);
 
@@ -14008,7 +14034,7 @@ public class Steps {
         String xPath = "//*[text()='" + labelName + "']/ancestor::nlb-heading-text/following-sibling::nlb-slider/div//nlb-input-amount-currency//input[1]";
         WebElement element = SelectByXpath.CreateElementByXpath(xPath);
         element.click();
-        element.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        element.sendKeys(Keys.chord(Keys.COMMAND, "a"));
         element.sendKeys(text);
         DataManager.userObject.put(key, text);
     }
@@ -14074,6 +14100,107 @@ public class Steps {
         WebElement element = SelectByXpath.CreateElementByXpath(xpath);
         String actual = element.getText().trim();
         Assert.assertTrue(actual.contains(text));
+    }
+
+    @And("Select date in From label to be {string} in future")
+    public void selectDateInFromLabelToBeInFuture(String dateString) {
+        WebDriver driver = Base.driver;
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate targetDate = LocalDate.parse(dateString, inputFormatter);
+        String ariaLabel = targetDate.format(DateTimeFormatter.ofPattern("d-M-yyyy"));
+
+        System.out.println(ariaLabel);
+        String dayXPath = "//*[@role='gridcell' and @aria-label='" + ariaLabel + "']";
+        String prevMonthButtonXPath = "//*[contains(@aria-label, 'Next month')]";
+
+        for (int i = 0; i < 24; i++) {
+            List<WebElement> dates = driver.findElements(By.xpath(dayXPath));
+
+            if (!dates.isEmpty()) {
+                waitForElementToBeClickable(dayXPath, 2);
+                dates.get(0).click();
+
+                System.out.println("Kliknut je datum (from): " + ariaLabel);
+                return;
+            }
+
+            waitForElementToBeClickable(prevMonthButtonXPath, 2);
+            driver.findElement(By.xpath(prevMonthButtonXPath)).click();
+        }
+        throw new RuntimeException("Datum " + ariaLabel + " nije pronađen u kalendaru.");
+    }
+
+    @And("Assert upcoming payment with purpose from key {string} has date {int} days in future")
+    public void assertUpcomingPaymentWithPurposeFromKeyHasDateDaysInFuture(String keyPurpose, int daysInFuture) throws Throwable {
+        String expected = DataManager.userObject.get(keyPurpose).toString();
+        String xPath = "//h5[text()='" + expected + "']/ancestor::nlb-payment-item/div/div/div[contains(@class, 'navigationLabelGray')]/div[1]";
+        WebElement element = SelectByXpath.CreateElementByXpath(xPath);
+
+        String expectedDate = ActionApiHelpers.getTodayDatePlusXDaysInFormat(daysInFuture, "dd.MM.YYYY");
+        assertEquals(expectedDate, element.getText());
+    }
+
+    @When("Remember number of payments archive transactions in payments archive under key {string}")
+    public void rememberNumberOfPaymentsArchiveTransactionsInPaymentsArchiveUnderKey(String key) throws Throwable {
+        String xpath = "//nlb-payment-item";
+        List<WebElement> cards = SelectByXpath.CreateElementsByXpath(xpath);
+        int number = cards.size();
+        System.out.println("Transaction amount is "+number);
+        DataManager.userObject.put(key, number);
+    }
+
+    @And("Assert number of payments archive transactions is equal to amount from key {string}")
+    public void assertNumberOfPaymentsArchiveTransactionsIsEqualToAmountFromKey(String key) throws Throwable {
+        int numberExpected = Integer.parseInt(DataManager.userObject.get(key).toString());
+        String xpath = "//nlb-payment-item";
+        List<WebElement> cards = SelectByXpath.CreateElementsByXpath(xpath);
+        int numberActual = cards.size();
+        Assert.assertEquals(numberExpected, numberActual);
+    }
+
+    @And("Assert payments archive transactions have Purpose that contains {string}")
+    public void assertPaymentsArchiveTransactionsHavePurposeThatContains(String expectedPurpose) throws Throwable {
+        String purposeXpath = "//h5";
+        List<WebElement> purposeElements = SelectByXpath.CreateElementsByXpath(purposeXpath);
+        for (WebElement element : purposeElements) {
+            System.out.println("-> " + element.getAttribute("innerText"));
+            // assertEquals(expectedPurpose.trim(), element.getAttribute("innerText").trim());
+            assertTrue(element.getAttribute("innerText").toLowerCase().contains(expectedPurpose.toLowerCase()));
+        }
+    }
+
+    @And("Assert element with text from key {string} is not displayed")
+    public void assertElementWithTextFromKeyIsNotDisplayed(String key) throws Throwable {
+        String text = DataManager.userObject.get(key).toString();
+        By element = SelectByText.CreateByElementByContainsText(text);
+        boolean isDisplayed = ActionApiHelpers.isElementDisplayed(element);
+        Assert.assertFalse(isDisplayed);
+    }
+
+    @And("Assert tabs in Product details are displayed correctly for Installments Cards")
+    public void assertTabsInProductDetailsAreDisplayedCorrectlyForInstallmentsCards() throws Throwable {
+        String xPath = "//nlb-tabs//a";
+        List<WebElement> tabsElements = SelectByXpath.CreateElementsByXpath(xPath);
+        if(tabsElements.size()!=4)
+            fail();
+        int numOfTabs = tabsElements.size();
+        for (int i = 0; i < numOfTabs; i++) {
+            if (i == 0) {
+                assertEquals("Transactions", tabsElements.get(i).getAttribute("innerText"));
+            } else if (i == 1) {
+                assertEquals("Statements", tabsElements.get(i).getAttribute("innerText"));
+            } else if (i == 2) {
+                assertEquals("Details", tabsElements.get(i).getAttribute("innerText"));
+            } else if (i == 3) {
+                assertEquals("Installments", tabsElements.get(i).getAttribute("innerText"));
+            } else {
+                fail("More than 4 tabs are found");
+            }
+        }
+
+        String defaultSelectedxPath = "//nlb-tabs//a[contains(@class, ' tw-text-primaryColor')]";
+        WebElement defaultSelectedElement = SelectByXpath.CreateElementByXpath(defaultSelectedxPath);
+        assertEquals("Transactions", defaultSelectedElement.getAttribute("innerText"));
     }
 
 
@@ -16161,33 +16288,6 @@ public class Steps {
 
         Assert.assertTrue( "Amount nije u očekivanom formatu: " + amount , amount.matches("\\d{1,3}(\\.\\d{3})*,\\d{2}"));
         Assert.assertTrue("Currency nije u očekivanom formatu: " + currency, currency.matches("[A-Z]{3}"));
-    }
-
-    @And("Select date to be {string} in future on Serbian")
-    public void selectDateInFromLabelToBeInFutureSrb(String dateString) {
-        WebDriver driver = Base.driver;
-        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-        LocalDate targetDate = LocalDate.parse(dateString, inputFormatter);
-        Locale srSerbian = Locale.forLanguageTag("sr-Cyrl-RS");
-        DateTimeFormatter serbianFormatter = DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy.", srSerbian);
-        String ariaLabel = targetDate.format(serbianFormatter);
-        System.out.println("Formirani aria-label: " + ariaLabel);
-        String dayXPath = "//*[@aria-label='" + ariaLabel + "']";
-        String nextMonthButtonXPath = "//*[contains(@aria-label, 'Next month')]";
-
-        for (int i = 0; i < 24; i++) {
-            List<WebElement> dates = driver.findElements(By.xpath(dayXPath));
-
-            if (!dates.isEmpty()) {
-                waitForElementToBeClickable(dayXPath, 2);
-                dates.get(0).click();
-                System.out.println("Kliknut je datum (from): " + ariaLabel);
-                return;
-            }
-            waitForElementToBeClickable(nextMonthButtonXPath, 2);
-            driver.findElement(By.xpath(nextMonthButtonXPath)).click();
-        }
-        throw new RuntimeException("Datum " + ariaLabel + " nije pronađen u kalendaru.");
     }
 
     @And("Check if date {int} days in the past is not enabled")
