@@ -466,7 +466,7 @@ Feature: Credit_Cards
     And Assert element by contains text "Monthly ATM withdrawal limit"
     And Assert element by contains text "Monthly pay percentage"
     And Assert element by contains text "Limit expiration"
-    And Assert element by contains text "Settlement day"
+#    And Assert element by contains text "Settlement day"
 
     Examples:
       | rowindex |

@@ -295,3 +295,81 @@ Feature: Currency_Exchange
     Examples:
       | rowindex |
       |        5 |
+
+
+  @Payments_Currency_Exchange_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Domestic_Accounts
+  Scenario Outline: Payments_Currency_Exchange_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Domestic_Accounts
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+
+    When Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "keyCurrentAccountAvailableBalance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "keyCurrentAccountCurrentBalance"
+
+    And Click on tab "Payments" from main sidebar
+    And Wait for element by text "Domestic payment"
+    And Click on normalized text "Currency exchange"
+    And Wait for element by contains text "From"
+
+    And Click on account selector with index "1"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_1_bban"
+    And Wait for "2" seconds
+    And Enter amount greater by 72 then account balance under key "keyCurrentAccountAvailableBalance"
+    And Click on normalized text "Exchange"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Then Wait for "1" seconds
+    And Enter amount greater by 2 then account balance under key "keyCurrentAccountAvailableBalance"
+    And Click on normalized text "Exchange"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Currency_Exchange_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Foreign_Accounts
+  Scenario Outline: Payments_Currency_Exchange_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Foreign_Accounts
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+
+    When Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_iban" under key "keyCurrentAccountAvailableBalance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_iban" under key "keyCurrentAccountCurrentBalance"
+
+    And Click on tab "Payments" from main sidebar
+    And Wait for element by text "Domestic payment"
+    And Click on normalized text "Currency exchange"
+    And Wait for element by contains text "From"
+
+    And Click on account selector with index "1"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_1_iban"
+    And Wait for "2" seconds
+    And Enter amount greater by 31 then account balance under key "keyCurrentAccountAvailableBalance"
+    And Click on normalized text "Exchange"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Then Wait for "1" seconds
+    And Enter amount greater by 3 then account balance under key "keyCurrentAccountAvailableBalance"
+    And Click on normalized text "Exchange"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Examples:
+      | rowindex |
+      |        5 |

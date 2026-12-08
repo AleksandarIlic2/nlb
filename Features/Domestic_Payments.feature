@@ -2664,3 +2664,175 @@ Feature: Domestic_Payments
       |        5 |
 
 
+  @Payments_Domestic_Payments_Urgentna_Uplata_Na_Racun_Koji_Je_Ugasen_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Urgentna_Uplata_Na_Racun_Koji_Je_Ugasen_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains src "CurrentAccount-Icon" is displayed
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+
+    And Assert element by contains text "Account number"
+    And Enter text "155-3400100224847-30" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "stara 552" into "street" input field and remember it under key "keyStreet"
+    And Enter text "bor" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Payment"
+    And Enter text "2" into Payment amount input field and remember it under key "keyPaymentAmount"
+    And Enter random purpose into label with text "Purpose" with following sibling "div" that has descendant "input" and remember it under key "keyPurpose"
+    And Click on element by containing text "Confirm"
+
+    And Wait for element by contains text "Payment amount"
+    And Assert payment amount under key is "keyPaymentAmount" is displayed
+    And Assert that fee in payment review has value from Excel "<rowindex>" columnName "fee_RSD_Clean"
+
+    And Click on element by containing text "Confirm"
+    And Check if authorization is needed and complete payment with account bban from Excel "<rowindex>" columnName "current_account_1_bban" amount "3.00" and currency "RSD" with message "Success"
+    And Assert element by contains text "Error"
+    And Click on element by containing text "OK"
+
+    And Wait for element by contains text "Domestic payment"
+    And Wait for "3" seconds
+    And Refresh page
+    And Wait for first past payment
+
+#    And Assert first past payment is rejected
+#    And Assert first past or upcoming payment has purpose under key "keyPurpose"
+#    And Assert first past payment has amount from key "keyPaymentAmount" in currency "RSD"
+#    And Assert first past or upcoming payment has name from key "keyRecipientName"
+#    And Assert first past or upcoming payment has today date
+    And Click on normalized text from key "keyRecipientName"
+    And Assert label "Recipient" in payment confirmation has value under remembered key "keyRecipientName"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyCity"
+#    And Assert label "Recipient address" in payment confirmation contains value under remembered key "keyStreet"
+    And Assert label "Recipient account number" in payment confirmation has value under remembered key "keyRecipientAccountNumber"
+    And Assert field "Urgent" in payment confirmation has text "Yes"
+    And Assert field "Purpose code" in payment confirmation has text "289"
+    And Assert field "Purpose" in payment confirmation has text from key "keyPurpose"
+    And Assert field "Payment status" in payment confirmation contains text "Rejected"
+
+    Then Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Compare if available amount balance from key "key_IT_001_Debtor_Available_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
+    And Compare if current amount balance from key "key_IT_001_Debtor_Current_Balance" in my products screen for account from Excel "<rowindex>" columnName "current_account_1_bban" and reduced amount "0" is correct
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Domestic_Payments_Urgentna_Uplata_Sa_Prekoracenim_Iznosom_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Urgentna_Uplata_Sa_Prekoracenim_Iznosom_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains src "CurrentAccount-Icon" is displayed
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+
+    And Assert element by contains text "Account number"
+    And Enter text "205-9001007790944-88" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "Street" into "street" input field and remember it under key "keyStreet"
+    And Enter text "City" into "City" input field and remember it under key "keyCity"
+    And Assert element by contains text "Save recipient"
+    And Assert checkbox "Save recipient" is checked "false"
+
+    And Assert element by contains text "Payment"
+    And Enter amount greater by 101 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on element by containing text "Confirm"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "Debtor s account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+    And Wait for "2" seconds
+
+    Then Enter amount greater by 1 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on element by containing text "Confirm"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "Debtor s account does not have sufficient available balance"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Domestic_Payments_Neurgentna_Uplata_Sa_Prekoracenim_Iznosom_[WEB]
+  Scenario Outline: Payments_Domestic_Payments_Neurgentna_Uplata_Sa_Prekoracenim_Iznosom_[WEB]
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    And Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    When Click on tab "Payments" from main sidebar
+    And Wait for element by text "Past payments"
+    And Click on normalized text "Domestic payment"
+    And Wait for element by contains text "Select from list"
+    And Assert element by contains src "CurrentAccount-Icon" is displayed
+    And Assert element by contains class "subheadline bold" ends with "RSD"
+
+    And Enter text "205-9001007790944-88" into "Account number" input field and remember it under key "keyRecipientAccountNumber"
+    And Enter random text into "Name" input field and remember it under key "keyRecipientName"
+    And Assert element by contains text "Street and street number"
+    And Enter text "Street" into "street" input field and remember it under key "keyStreet"
+    And Enter text "City" into "City" input field and remember it under key "keyCity"
+    And Click on normalized text "Urgent payment"
+    And Assert checkbox "Urgent payment" is checked "False"
+
+    And Assert element by contains text "Payment"
+    And Enter amount greater by 1000 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on element by containing text "Confirm"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "Debtor s account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+    And Wait for "2" seconds
+
+    Then Enter amount greater by 52 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on element by containing text "Confirm"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "Debtor s account does not have sufficient available balance"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+

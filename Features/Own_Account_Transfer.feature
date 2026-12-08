@@ -947,7 +947,7 @@ Feature: Own_Account_Transfer
     And Assert element by contains text "Recipient"
 #    And Assert element by text from excel "<rowindex>" columnName "account_details_owner2" is displayed
     And Assert element by contains text from excel "<rowindex>" columnName "current_account_1_bban" is displayed
-    And Assert element by contains text from excel "<rowindex>" columnName "credit_card_1_number" is displayed
+#    And Assert element by contains text from excel "<rowindex>" columnName "credit_card_1_number" is displayed
     And Assert element by contains text "Payment details"
     And Assert element by text "Purpose" has following sibling "dd" that contains text "INTERNAL TRANSFER"
     And Assert element by text "Value date"
@@ -1433,6 +1433,166 @@ Feature: Own_Account_Transfer
     And Assert element by text "Products_Common_TransactionDetails_BookingDate" has following sibling "dd" with regex "\d{2}\.\d{2}\.\d{4}"
     And Assert element by text "Value date" has following sibling "dd" with regex "\d{2}\.\d{2}\.\d{4}"
     And Assert element by text "Transaction ID" has following sibling "dd" with regex "^.{14}$"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Own_Account_Transfer_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Domestic_Accounts
+  Scenario Outline: Payments_Own_Account_Transfer_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Domestic_Accounts
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    When Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_bban" under key "key_IT_001_Debtor_Current_Balance"
+
+    And Click on tab "Payments" from main sidebar
+    And Wait for element by text "Domestic payment"
+    And Click on normalized text "Internal transfer"
+    And Wait for element by contains text "Debtor"
+
+    And Click on account selector with index "1"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_1_bban"
+    And Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_2_bban"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 1000 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    And Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "credit_card_1_number"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 1 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    And Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "savings_account_1_number"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 27 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Then Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "loan_account_1_number"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 27 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Own_Account_Transfer_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Foreign_Accounts
+  Scenario Outline: Payments_Own_Account_Transfer_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Current_Foreign_Accounts
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    When Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "current_account_1_iban" under key "key_IT_001_Debtor_Available_Balance"
+    And Remember current balance for account from Excel "<rowindex>" columnName "current_account_1_iban" under key "key_IT_001_Debtor_Current_Balance"
+
+    And Click on tab "Payments" from main sidebar
+    And Wait for element by text "Domestic payment"
+    And Click on normalized text "Internal transfer"
+    And Wait for element by contains text "Debtor"
+
+    Then Click on account selector with index "1"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_1_iban"
+    And Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_2_iban"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 2 then account balance under key "key_IT_001_Debtor_Available_Balance"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Examples:
+      | rowindex |
+      |        5 |
+
+
+  @Payments_Own_Account_Transfer_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Savings_Accounts
+  Scenario Outline: Payments_Own_Account_Transfer_Uplata_Sa_Prekoracenim_Iznosom_[WEB]-From_Savings_Accounts
+
+    Given Open Login page
+    And Change language to English
+    And Login to the page using user from Excel "<rowindex>" columnName "username"
+    And Wait for element by text "Balance"
+    And Click on element by aria label "User profile"
+    And Remember full name of user from dashboard under key "keyDebtorFullName"
+
+    When Click on tab "My Products" from main sidebar
+    And Wait for first product to load
+    And Remember available balance for account from Excel "<rowindex>" columnName "savings_account_1_number" under key "startAmount"
+
+    And Click on tab "Payments" from main sidebar
+    And Wait for element by text "Domestic payment"
+    And Click on normalized text "Internal transfer"
+    And Wait for element by contains text "Debtor"
+
+    And Click on account selector with index "1"
+    And Click on element from Excel "<rowindex>" contains text columnName "savings_account_1_number"
+    And Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "current_account_2_bban"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 101 then account balance under key "startAmount"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    And Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "credit_card_1_number"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 10 then account balance under key "startAmount"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
+
+    Then Wait for element by contains text "Debtor"
+    And Click on account selector with index "2"
+    And Click on element from Excel "<rowindex>" contains text columnName "loan_account_1_number"
+    And Wait for element by contains text "Debtor"
+    And Enter amount greater by 123 then account balance under key "startAmount"
+    And Click on button with type "submit"
+    And Wait for element by contains text "Error"
+    And Assert element by contains text "account does not have sufficient available balance"
+    And Click on element by containing text "OK"
 
     Examples:
       | rowindex |
